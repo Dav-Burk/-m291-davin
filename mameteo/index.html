@@ -55,11 +55,52 @@
 				<div class="page-heading">
 					<p class="eyebrow">VOS HABITUDES, À VOTRE RYTHME</p>
 					<h1 id="organize-title">Organiser vos trajets</h1>
-					<p class="lede">Ajoutez vos lieux et indiquez à quelle heure vous y passez d’habitude.</p>
+					<p class="lede">Composez vos trajets jour par jour, puis réutilisez-les dans la semaine.</p>
 				</div>
+				<section class="weekly-planner" aria-labelledby="week-heading">
+					<div class="section-heading compact-heading"><div><p class="eyebrow">VOTRE SEMAINE</p><h2 id="week-heading">Un trajet pour chaque jour</h2></div></div>
+					<div class="weekday-list" id="weekday-list" role="group" aria-label="Choisir un jour"></div>
+					<div class="day-plan">
+						<div class="day-plan-heading">
+							<div><p class="eyebrow" id="selected-day-label">TRAJET DU JOUR</p><h3 id="day-plan-title">Aucun trajet pour ce jour</h3></div>
+							<label class="day-trip-select-label" for="weekday-trip-select">Trajet enregistré
+								<select id="weekday-trip-select" aria-label="Choisir le trajet de ce jour"></select>
+							</label>
+						</div>
+						<ol class="weekly-route-list" id="weekly-route-list"></ol>
+						<p class="day-plan-empty" id="day-plan-empty">Aucun trajet n’est encore associé à ce jour. Choisissez un trajet enregistré ou créez-en un.</p>
+						<div class="trip-actions" id="trip-actions" hidden>
+							<button class="secondary-button" type="button" data-trip-action="edit">Modifier ce trajet</button>
+							<button class="secondary-button" type="button" data-trip-action="export">Exporter le JSON</button>
+						</div>
+						<div class="trip-actions">
+							<button class="primary-button" type="button" data-trip-action="new">Enregistrer un nouveau trajet <span aria-hidden="true">+</span></button>
+						</div>
+						<form class="trip-editor" id="trip-editor" hidden>
+							<p class="eyebrow" id="trip-editor-kicker">MODIFIER LE TRAJET</p>
+							<label for="trip-editor-name">Nom du trajet</label>
+							<input id="trip-editor-name" name="trip-name" maxlength="60" required>
+							<p class="place-search-status">Les trajets sont enregistrés au format JSON dans ce navigateur. Vous pouvez aussi télécharger chaque trajet en fichier JSON.</p>
+							<ol class="trip-editor-stops" id="trip-editor-stops"></ol>
+							<div class="trip-add-stop">
+								<label for="trip-stop-place">Ajouter une étape</label>
+								<div class="trip-add-stop-controls">
+									<select id="trip-stop-place" aria-label="Lieu à ajouter au trajet"></select>
+									<input id="trip-stop-time" type="time" value="18:00" aria-label="Heure de passage" required>
+									<button class="secondary-button" type="button" data-editor-action="add-stop">Ajouter</button>
+								</div>
+							</div>
+							<div class="trip-actions">
+								<button class="primary-button" type="submit">Enregistrer le trajet <span aria-hidden="true">✓</span></button>
+								<button class="secondary-button" type="button" data-editor-action="cancel">Annuler</button>
+							</div>
+						</form>
+						<p class="planner-status" id="planner-status" role="status" aria-live="polite"></p>
+					</div>
+				</section>
 				<div class="organize-layout">
 					<section class="route-panel" aria-labelledby="route-heading">
-						<div class="section-heading compact-heading"><div><p class="eyebrow">ORDRE DE PASSAGE</p><h2 id="route-heading">Vos lieux enregistrés</h2></div></div>
+						<div class="section-heading compact-heading"><div><p class="eyebrow">LIEUX DISPONIBLES</p><h2 id="route-heading">Votre liste de lieux</h2></div></div>
 						<ol class="route-list" id="route-list"></ol>
 					</section>
 					<aside class="settings-panel">
@@ -123,6 +164,16 @@
 				<a class="primary-button forecast-back" href="#precision">J’ai ma réponse <span aria-hidden="true">→</span></a>
 			</section>
 		</main>
+		<dialog class="trip-save-dialog" id="trip-save-dialog" aria-labelledby="trip-save-title">
+			<div class="trip-save-dialog-content">
+				<p class="eyebrow">ENREGISTREMENT DU TRAJET</p>
+				<h2 id="trip-save-title">Enregistrer le trajet</h2>
+				<div id="trip-save-options"></div>
+				<div class="trip-save-days" id="trip-save-days" hidden></div>
+				<p class="planner-status" id="trip-save-status" role="status"></p>
+				<div class="trip-actions" id="trip-save-actions"></div>
+			</div>
+		</dialog>
 		<footer><span>MaMétéo</span><span>Vos trajets, simplement.</span></footer>
 	</div>
 </body>

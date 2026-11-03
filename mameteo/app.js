@@ -6,6 +6,13 @@ const initialPlaces = [
 
 const storageKey = "mameteo-places-v1";
 const alertKey = "mameteo-alerts-v1";
+const tripStorageKey = "mameteo-weekly-trips-v1";
+const weekdays = [
+  { id: "monday", label: "Lundi" }, { id: "tuesday", label: "Mardi" },
+  { id: "wednesday", label: "Mercredi" }, { id: "thursday", label: "Jeudi" },
+  { id: "friday", label: "Vendredi" }, { id: "saturday", label: "Samedi" },
+  { id: "sunday", label: "Dimanche" }
+];
 const alertOptions = [[0, "Désactivé"], [15, "15 min avant"], [30, "30 min avant"], [60, "1 h avant"], [120, "2 h avant"], [180, "3 h avant"]];
 const geocodingUrl = "https://geocoding-api.open-meteo.com/v1/search";
 const forecastUrl = "https://api.open-meteo.com/v1/forecast";
@@ -22,6 +29,12 @@ const weatherStatus = document.querySelector("#weather-status");
 const refreshWeatherButton = document.querySelector("#refresh-weather");
 let places = readPlaces();
 let selectedPlace = places.find((place) => place.id === "yverdon") || places[0];
+const savedTripData = readTripData();
+let trips = savedTripData.trips;
+let dayAssignments = savedTripData.assignments;
+let selectedWeekday = weekdays[(new Date().getDay() + 6) % 7].id;
+let routeEditorState = null;
+let tripStorageWarning = savedTripData.warning;
 let alertsEnabled = localStorage.getItem(alertKey) === "true";
 const alertTimers = new Map();
 const weatherByPlace = new Map();
@@ -57,6 +70,54 @@ function readPlaces() {
 
 function savePlaces() {
   localStorage.setItem(storageKey, JSON.stringify(places));
+}
+
+function defaultTripData() {
+  return {
+    trips: [{ id: "trip-1", name: "trajet1", stops: places.map((place) => ({ ...place })) }],
+    assignments: Object.fromEntries(weekdays.map(({ id }) => [id, null])),
+    warning: ""
+  };
+}
+
+function readTripData() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(tripStorageKey));
+    if (!saved) return defaultTripData();
+    if (!Array.isArray(saved.trips) || !saved.assignments || typeof saved.assignments !== "object") {
+      return { ...defaultTripData(), warning: "Les trajets sauvegardés sont illisibles. Un trajet de départ a été créé." };
+    }
+
+    const validTrips = saved.trips.filter((trip) =>
+      trip && typeof trip.id === "string" && typeof trip.name === "string" &&
+      Array.isArray(trip.stops) && trip.stops.every((stop) =>
+        stop && typeof stop.id === "string" && typeof stop.name === "string" &&
+        typeof stop.time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(stop.time))
+    ).map((trip) => ({ id: trip.id, name: trip.name, stops: trip.stops.map((stop) => ({ ...stop })) }));
+    if (validTrips.length === 0) {
+      return { ...defaultTripData(), warning: "Aucun trajet valide n’a été trouvé. Un trajet de départ a été créé." };
+    }
+
+    const tripIds = new Set(validTrips.map((trip) => trip.id));
+    const assignments = Object.fromEntries(weekdays.map(({ id }) => [
+      id,
+      tripIds.has(saved.assignments[id]) ? saved.assignments[id] : null
+    ]));
+    return { trips: validTrips, assignments, warning: "" };
+  } catch (error) {
+    return { ...defaultTripData(), warning: `Impossible de lire les trajets sauvegardés : ${error.message}` };
+  }
+}
+
+function saveTripData() {
+  try {
+    localStorage.setItem(tripStorageKey, JSON.stringify({ trips, assignments: dayAssignments }));
+    tripStorageWarning = "";
+    return true;
+  } catch (error) {
+    tripStorageWarning = `Impossible de sauvegarder les trajets dans ce navigateur : ${error.message}`;
+    return false;
+  }
 }
 
 function currentView() {
@@ -107,7 +168,10 @@ function renderViewContent(view) {
     else link.removeAttribute("aria-current");
   });
   if (view === "precision" || view === "precision-plus") renderDetail();
-  if (view === "organisation") renderRoutes();
+  if (view === "organisation") {
+    renderRoutes();
+    renderWeekPlanner();
+  }
   if (location.hash === "#lieux") document.querySelector("#lieux").scrollIntoView({ behavior: "smooth" });
   else window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -201,6 +265,175 @@ function renderRoutes() {
         <button class="icon-button remove" type="button" data-remove="${escapeHtml(place.id)}" aria-label="Supprimer ${escapeHtml(place.name)}">×</button>
       </span>
     </li>`).join("");
+}
+
+function tripForDay(day = selectedWeekday) {
+  return trips.find((trip) => trip.id === dayAssignments[day]);
+}
+
+function nextTripName() {
+  const usedNames = new Set(trips.map((trip) => trip.name.toLocaleLowerCase("fr")));
+  let number = 1;
+  while (usedNames.has(`trajet${number}`)) number += 1;
+  return `trajet${number}`;
+}
+
+function renderWeekPlanner() {
+  const weekdayList = document.querySelector("#weekday-list");
+  const tripSelect = document.querySelector("#weekday-trip-select");
+  const trip = tripForDay();
+  weekdayList.innerHTML = weekdays.map(({ id, label }) => {
+    const assignedTrip = tripForDay(id);
+    return `<button class="weekday-button ${assignedTrip ? "has-trip" : ""}" type="button" data-weekday="${id}" aria-label="${label}${assignedTrip ? `, trajet ${escapeHtml(assignedTrip.name)}` : ", aucun trajet"}" aria-pressed="${id === selectedWeekday}">${label}</button>`;
+  }).join("");
+  tripSelect.innerHTML = `<option value="">Aucun trajet</option>${trips.map((item) =>
+    `<option value="${escapeHtml(item.id)}">${escapeHtml(item.name)}</option>`).join("")}`;
+  tripSelect.value = dayAssignments[selectedWeekday] || "";
+  document.querySelector("#selected-day-label").textContent =
+    `TRAJET DU ${weekdays.find(({ id }) => id === selectedWeekday).label.toLocaleUpperCase("fr")}`;
+  document.querySelector("#day-plan-title").textContent = trip ? trip.name : "Aucun trajet pour ce jour";
+  document.querySelector("#day-plan-empty").hidden = Boolean(trip);
+  document.querySelector("#weekly-route-list").innerHTML = trip
+    ? trip.stops.map((stop, index) => `
+      <li class="weekly-route-row">
+        <span class="weekly-route-index">${String(index + 1).padStart(2, "0")}</span>
+        <span class="weekly-route-name">${escapeHtml(stop.name)}</span>
+        <time class="weekly-route-time">${escapeHtml(stop.time)}</time>
+      </li>`).join("")
+    : "";
+  document.querySelector("#trip-actions").hidden = !trip;
+  document.querySelector("#planner-status").textContent = tripStorageWarning;
+  renderTripEditor();
+}
+
+function renderTripEditor() {
+  const editor = document.querySelector("#trip-editor");
+  editor.hidden = !routeEditorState;
+  if (!routeEditorState) return;
+
+  document.querySelector("#trip-editor-kicker").textContent =
+    routeEditorState.mode === "new" ? "NOUVEAU TRAJET" : "MODIFIER LE TRAJET";
+  document.querySelector("#trip-editor-name").value = routeEditorState.draft.name;
+  const placeOptions = (currentStop) => {
+    const catalogHasStop = places.some((place) => place.id === currentStop.id);
+    const currentOption = catalogHasStop ? "" :
+      `<option value="${escapeHtml(currentStop.id)}" selected>${escapeHtml(currentStop.name)} (trajet)</option>`;
+    return `${currentOption}${places.map((place) =>
+      `<option value="${escapeHtml(place.id)}" ${place.id === currentStop.id ? "selected" : ""}>${escapeHtml(place.name)}</option>`
+    ).join("")}`;
+  };
+  document.querySelector("#trip-editor-stops").innerHTML = routeEditorState.draft.stops.map((stop, index) => `
+    <li class="trip-stop-row">
+      <label class="visually-hidden" for="trip-stop-name-${index}">Étape ${index + 1}</label>
+      <select id="trip-stop-name-${index}" data-stop-place="${index}" aria-label="Lieu de l’étape ${index + 1}">${placeOptions(stop)}</select>
+      <label class="visually-hidden" for="trip-stop-time-${index}">Heure de l’étape ${index + 1}</label>
+      <input id="trip-stop-time-${index}" data-stop-time="${index}" type="time" value="${escapeHtml(stop.time)}" aria-label="Heure de passage à ${escapeHtml(stop.name)}" required>
+      <span class="trip-stop-actions">
+        <button class="icon-button" type="button" data-move-stop="up" data-stop-index="${index}" aria-label="Monter l’étape ${index + 1}" ${index === 0 ? "disabled" : ""}>↑</button>
+        <button class="icon-button" type="button" data-move-stop="down" data-stop-index="${index}" aria-label="Descendre l’étape ${index + 1}" ${index === routeEditorState.draft.stops.length - 1 ? "disabled" : ""}>↓</button>
+        <button class="icon-button remove" type="button" data-delete-stop="${index}" aria-label="Supprimer l’étape ${index + 1}">×</button>
+      </span>
+    </li>`).join("");
+  const addPlaceSelect = document.querySelector("#trip-stop-place");
+  addPlaceSelect.innerHTML = places.length
+    ? places.map((place) => `<option value="${escapeHtml(place.id)}">${escapeHtml(place.name)}</option>`).join("")
+    : `<option value="">Ajoutez d’abord un lieu disponible</option>`;
+  document.querySelector('[data-editor-action="add-stop"]').disabled = places.length === 0;
+}
+
+function startTripEditor(mode) {
+  const assignedTrip = tripForDay();
+  const sourceStops = assignedTrip ? assignedTrip.stops : places;
+  const draft = {
+    name: mode === "new" ? nextTripName() : assignedTrip.name,
+    stops: sourceStops.map((place) => ({ ...place }))
+  };
+  routeEditorState = {
+    mode,
+    sourceTripId: mode === "edit" ? assignedTrip.id : null,
+    draft
+  };
+  document.querySelector("#planner-status").textContent = "";
+  renderTripEditor();
+  document.querySelector("#trip-editor-name").focus();
+}
+
+function showTripSaveDialog(mode) {
+  const dialog = document.querySelector("#trip-save-dialog");
+  const options = document.querySelector("#trip-save-options");
+  const days = document.querySelector("#trip-save-days");
+  const actions = document.querySelector("#trip-save-actions");
+  const status = document.querySelector("#trip-save-status");
+  status.textContent = "";
+  days.hidden = mode !== "new";
+  if (mode === "shared") {
+    const name = routeEditorState.draft.name;
+    options.innerHTML = `<p>« ${escapeHtml(name)} » est utilisé par plusieurs jours. Choisissez comment enregistrer vos changements.</p>`;
+    actions.innerHTML = `
+      <button class="secondary-button" type="button" data-dialog-cancel>Continuer à modifier</button>
+      <button class="secondary-button" type="button" data-save-mode="copy">Enregistrer un nouveau trajet</button>
+      <button class="primary-button" type="button" data-save-mode="update">Modifier tous les jours</button>`;
+  } else {
+    const dayLabel = weekdays.find(({ id }) => id === selectedWeekday).label.toLocaleLowerCase("fr");
+    options.innerHTML = `<p>Enregistrez « ${escapeHtml(routeEditorState.draft.name)} » pour ${dayLabel}, ou choisissez d’autres jours où l’appliquer.</p>`;
+    days.innerHTML = weekdays.filter(({ id }) => id !== selectedWeekday).map(({ id, label }) => `
+      <label><input type="checkbox" value="${id}" data-copy-weekday> ${label}</label>`).join("");
+    actions.innerHTML = `
+      <button class="secondary-button" type="button" data-dialog-cancel>Annuler</button>
+      <button class="primary-button" type="button" data-save-mode="new">Enregistrer le trajet</button>`;
+  }
+  if (!dialog.open) dialog.showModal();
+}
+
+function finishTripSave(message) {
+  routeEditorState = null;
+  document.querySelector("#trip-save-dialog").close();
+  renderWeekPlanner();
+  document.querySelector("#planner-status").textContent = message;
+}
+
+function saveDraftAsNew(extraDays = []) {
+  const trip = {
+    id: `trip-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    name: routeEditorState.draft.name,
+    stops: routeEditorState.draft.stops.map((stop) => ({ ...stop }))
+  };
+  trips.push(trip);
+  dayAssignments[selectedWeekday] = trip.id;
+  extraDays.forEach((day) => { dayAssignments[day] = trip.id; });
+  const saved = saveTripData();
+  finishTripSave(saved
+    ? `« ${trip.name} » est enregistré pour ${[selectedWeekday, ...extraDays].map((day) =>
+      weekdays.find(({ id }) => id === day).label).join(", ")}.${tripStorageWarning}`
+    : tripStorageWarning);
+}
+
+function saveDraftToSource() {
+  const sourceTrip = trips.find((trip) => trip.id === routeEditorState.sourceTripId);
+  if (!sourceTrip) {
+    document.querySelector("#trip-save-status").textContent = "Ce trajet n’existe plus. Enregistrez vos changements comme un nouveau trajet.";
+    return;
+  }
+  sourceTrip.name = routeEditorState.draft.name;
+  sourceTrip.stops = routeEditorState.draft.stops.map((stop) => ({ ...stop }));
+  const saved = saveTripData();
+  finishTripSave(saved ? `Le trajet « ${sourceTrip.name} » a été modifié.` : tripStorageWarning);
+}
+
+function exportTripJson() {
+  const trip = tripForDay();
+  if (!trip) return;
+  const tripDays = weekdays.filter(({ id }) => dayAssignments[id] === trip.id).map(({ id }) => id);
+  const content = JSON.stringify({ format: "mameteo-trip-v1", ...trip, weekdays: tripDays }, null, 2);
+  const url = URL.createObjectURL(new Blob([content], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${trip.name.toLocaleLowerCase("fr").replace(/[^a-z0-9-]+/g, "-")}.json`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  document.querySelector("#planner-status").textContent = `Le fichier JSON de « ${trip.name} » a été téléchargé.`;
 }
 
 function renderDetail() {
@@ -498,6 +731,135 @@ routeList.addEventListener("change", (event) => {
   place.alertMinutes = Number(reminderSelect.value);
   savePlaces();
   scheduleAlerts();
+});
+
+document.querySelector("#weekday-list").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-weekday]");
+  if (!button || button.dataset.weekday === selectedWeekday) return;
+  if (routeEditorState && !window.confirm("Les changements non enregistrés seront perdus. Changer de jour ?")) return;
+  routeEditorState = null;
+  selectedWeekday = button.dataset.weekday;
+  renderWeekPlanner();
+});
+
+document.querySelector("#weekday-trip-select").addEventListener("change", (event) => {
+  dayAssignments[selectedWeekday] = event.target.value || null;
+  if (saveTripData()) {
+    document.querySelector("#planner-status").textContent = event.target.value
+      ? `Le trajet « ${trips.find((trip) => trip.id === event.target.value).name} » est appliqué au ${weekdays.find(({ id }) => id === selectedWeekday).label.toLocaleLowerCase("fr")}.`
+      : `Aucun trajet n’est appliqué au ${weekdays.find(({ id }) => id === selectedWeekday).label.toLocaleLowerCase("fr")}.`;
+  }
+  renderWeekPlanner();
+});
+
+document.addEventListener("click", (event) => {
+  const tripAction = event.target.closest("[data-trip-action]");
+  if (tripAction) {
+    if (tripAction.dataset.tripAction === "edit") startTripEditor("edit");
+    if (tripAction.dataset.tripAction === "new") startTripEditor("new");
+    if (tripAction.dataset.tripAction === "export") exportTripJson();
+    return;
+  }
+
+  const editorAction = event.target.closest("[data-editor-action]");
+  if (editorAction) {
+    if (editorAction.dataset.editorAction === "cancel") {
+      routeEditorState = null;
+      renderWeekPlanner();
+    } else {
+      const place = places.find((item) => item.id === document.querySelector("#trip-stop-place").value);
+      const time = document.querySelector("#trip-stop-time").value;
+      if (!place || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+        document.querySelector("#planner-status").textContent = "Choisissez un lieu disponible et une heure valide.";
+        return;
+      }
+      routeEditorState.draft.stops.push({ ...place, time });
+      renderTripEditor();
+      document.querySelector("#planner-status").textContent = "";
+    }
+    return;
+  }
+
+  const deleteStop = event.target.closest("[data-delete-stop]");
+  if (deleteStop && routeEditorState) {
+    routeEditorState.draft.stops.splice(Number(deleteStop.dataset.deleteStop), 1);
+    renderTripEditor();
+    return;
+  }
+
+  const moveStop = event.target.closest("[data-move-stop]");
+  if (moveStop && routeEditorState) {
+    const index = Number(moveStop.dataset.stopIndex);
+    const target = moveStop.dataset.moveStop === "up" ? index - 1 : index + 1;
+    if (target >= 0 && target < routeEditorState.draft.stops.length) {
+      [routeEditorState.draft.stops[index], routeEditorState.draft.stops[target]] =
+        [routeEditorState.draft.stops[target], routeEditorState.draft.stops[index]];
+      renderTripEditor();
+    }
+    return;
+  }
+
+  if (event.target.closest("[data-dialog-cancel]")) {
+    document.querySelector("#trip-save-dialog").close();
+    return;
+  }
+
+  const saveMode = event.target.closest("[data-save-mode]");
+  if (!saveMode || !routeEditorState) return;
+  if (saveMode.dataset.saveMode === "update") {
+    saveDraftToSource();
+  } else if (saveMode.dataset.saveMode === "copy") {
+    const sourceTrip = trips.find((trip) => trip.id === routeEditorState.sourceTripId);
+    if (sourceTrip && routeEditorState.draft.name === sourceTrip.name) {
+      routeEditorState.draft.name = nextTripName();
+      renderTripEditor();
+    }
+    showTripSaveDialog("new");
+  } else {
+    const extraDays = [...document.querySelectorAll("[data-copy-weekday]:checked")].map((checkbox) => checkbox.value);
+    saveDraftAsNew(extraDays);
+  }
+});
+
+document.querySelector("#trip-editor").addEventListener("input", (event) => {
+  if (event.target.matches("#trip-editor-name") && routeEditorState) {
+    routeEditorState.draft.name = event.target.value;
+  }
+  const stopTime = event.target.closest("[data-stop-time]");
+  if (stopTime && routeEditorState) {
+    routeEditorState.draft.stops[Number(stopTime.dataset.stopTime)].time = stopTime.value;
+  }
+});
+
+document.querySelector("#trip-editor").addEventListener("change", (event) => {
+  const stopPlace = event.target.closest("[data-stop-place]");
+  if (!stopPlace || !routeEditorState) return;
+  const place = places.find((item) => item.id === stopPlace.value);
+  if (!place) return;
+  const index = Number(stopPlace.dataset.stopPlace);
+  routeEditorState.draft.stops[index] = { ...place, time: routeEditorState.draft.stops[index].time };
+});
+
+document.querySelector("#trip-editor").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!routeEditorState) return;
+  routeEditorState.draft.name = document.querySelector("#trip-editor-name").value.trim();
+  if (!routeEditorState.draft.name) {
+    document.querySelector("#trip-editor-name").focus();
+    return;
+  }
+  if (routeEditorState.draft.stops.length === 0) {
+    document.querySelector("#planner-status").textContent = "Ajoutez au moins une étape avant d’enregistrer le trajet.";
+    return;
+  }
+  const sharedDays = weekdays.filter(({ id }) => dayAssignments[id] === routeEditorState.sourceTripId);
+  if (routeEditorState.mode === "edit" && sharedDays.length > 1) {
+    showTripSaveDialog("shared");
+  } else if (routeEditorState.mode === "edit") {
+    saveDraftToSource();
+  } else {
+    showTripSaveDialog("new");
+  }
 });
 
 placeNameInput.addEventListener("input", () => {

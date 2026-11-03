@@ -1,0 +1,58 @@
+[
+{
+"id" : 1,
+"nom" : "trajet1",
+"lieux1" : "Valeyres-sous-Rances",
+"heure1" : "7h00",
+"lieux2" : "Saint-croix",
+"heure2" : "8h00",
+"lieux3" : "Yverdon-les-Bains",
+"heure3" : "17h30",
+"lieux4" : "Valeyres-sous-Rances",
+"heure4" : "20h30"
+}
+{
+"id" : 2,
+"nom" : "trajet2",
+"lieux1" : "Valeyres-sous-Rances",
+"heure1" : "7h00",
+"lieux2" : "Saint-croix",
+"heure2" : "8h00",
+"lieux3" : "Valeyres-sous-Rances",
+"heure3" : "18h00"
+}
+{
+"id" : 3,
+"nom" : "trajet3",
+"lieux1" : "Valeyres-sous-Rances",
+"heure1" : "7h00",
+"lieux2" : "Yverdon-les-Bains",
+"heure2" : "7h30",
+"lieux3" : "Valeyres-sous-Rances",
+"heure3" : "20h30"
+}
+{
+"id" : 4,
+"nom" : "trajet4",
+"lieux1" : "Valeyres-sous-Rances",
+"heure1" : "7h00",
+"lieux2" : "Saint-croix",
+"heure2" : "8h00",
+"lieux3" : "Yverdon-les-Bains",
+"heure3" : "17h30",
+"lieux4" : "Valeyres-sous-Rances",
+"heure4" : "20h30"
+}
+{
+"id" : 5,
+"nom" : "trajet5",
+"lieux1" : "Valeyres-sous-Rances",
+"heure1" : "7h00",
+"lieux2" : "Saint-croix",
+"heure2" : "8h00",
+"lieux3" : "Yverdon-les-Bains",
+"heure3" : "17h30",
+"lieux4" : "Valeyres-sous-Rances",
+"heure4" : "20h30"
+}
+]

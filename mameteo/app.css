@@ -38,6 +38,14 @@
   .route-reminder select { max-width: 100%; }
   .route-actions { grid-column: 3 / 4; justify-content: end; margin: 0; }
   .organize-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .weekday-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .day-plan-heading { align-items: start; flex-direction: column; }
+  .day-trip-select-label { width: 100%; }
+  .day-trip-select-label select { width: 100%; }
+  .weekly-route-row { grid-template-columns: 26px minmax(0, 1fr) auto; }
+  .trip-add-stop-controls { grid-template-columns: minmax(0, 1fr) 100px; }
+  .trip-add-stop-controls button { grid-column: 1 / -1; }
+  .trip-save-dialog { width: calc(100% - 28px); padding: 22px; }
   .detail-heading { align-items: start; padding-top: 25px; }
   .detail-heading h1 { font-size: 2.4rem; }
   .detail-heading .lede { max-width: 220px; }
@@ -208,6 +216,53 @@ h1 span { color: var(--accent); }
 .back-link { display: inline-block; color: var(--muted); font-size: .81rem; }
 .back-link span { margin-left: 5px; }
 .organize-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, .8fr); gap: 42px; align-items: start; }
+.weekly-planner { margin: 0 0 42px; padding: 22px; border: 1px solid var(--line); background: var(--white); }
+.weekly-planner > .compact-heading { margin-top: 0; }
+.weekday-list { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; }
+.weekday-button { min-height: 43px; padding: 7px 4px; border: 1px solid var(--line); background: var(--paper); color: var(--muted); font-size: .75rem; cursor: pointer; }
+.weekday-button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--white); }
+.weekday-button.has-trip::after { content: ""; display: inline-block; width: 5px; height: 5px; margin-left: 5px; border-radius: 50%; background: var(--color-success); vertical-align: middle; }
+.weekday-button[aria-pressed="true"].has-trip::after { background: var(--color-accent-on-dark); }
+.day-plan { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.day-plan-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; }
+.day-plan-heading .eyebrow { margin-bottom: 5px; }
+.day-plan-heading h3 { margin: 0; font: 500 1.35rem "Fraunces", Georgia, serif; }
+.day-trip-select-label, .trip-editor > label, .trip-add-stop > label { display: grid; gap: 6px; color: var(--muted); font-size: .7rem; font-weight: 600; }
+.day-trip-select-label select, .trip-editor input, .trip-add-stop select, .trip-add-stop input, .trip-stop-row select, .trip-stop-row input { min-width: 0; min-height: 38px; padding: 0 9px; border: 1px solid var(--color-input-border); border-radius: 0; background: var(--white); color: var(--ink); font-size: .78rem; }
+.day-trip-select-label select { width: min(280px, 42vw); }
+.weekly-route-list, .trip-editor-stops { margin: 14px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.weekly-route-row { min-height: 52px; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); }
+.weekly-route-index { color: var(--color-text-subtle); font-size: .68rem; }
+.weekly-route-name { font-size: .82rem; font-weight: 600; }
+.weekly-route-time { color: var(--muted); font-size: .76rem; }
+.day-plan-empty { margin: 17px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+.trip-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 15px; }
+.trip-actions .primary-button, .trip-actions .secondary-button { width: auto; margin: 0; }
+.secondary-button { min-height: 40px; padding: 0 12px; border: 1px solid var(--line); background: var(--white); color: var(--ink); font-size: .76rem; font-weight: 600; cursor: pointer; }
+.secondary-button:hover { border-color: var(--ink); background: var(--panel); }
+.trip-editor { display: grid; gap: 10px; margin-top: 20px; padding: 18px; background: var(--panel); }
+.trip-editor .eyebrow { margin: 0; }
+.trip-editor > input { width: 100%; background: var(--white); }
+.trip-editor-stops { margin-top: 0; border-top-color: var(--color-border-panel-dark); }
+.trip-stop-row { display: grid; grid-template-columns: minmax(0, 1fr) 112px auto; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--color-border-panel-dark); }
+.trip-stop-row select, .trip-stop-row input { width: 100%; }
+.trip-stop-actions { display: flex; }
+.trip-stop-row .icon-button { width: 25px; font-size: 1rem; }
+.trip-stop-row .icon-button:disabled { color: var(--color-text-subtle); cursor: default; }
+.trip-add-stop { display: grid; gap: 7px; }
+.trip-add-stop-controls { display: grid; grid-template-columns: minmax(0, 1fr) 120px auto; gap: 8px; }
+.trip-add-stop-controls > * { min-width: 0; }
+.trip-add-stop-controls .secondary-button { min-height: 38px; }
+.planner-status { min-height: 1em; margin: 10px 0 0; color: var(--muted); font-size: .74rem; line-height: 1.45; }
+.trip-save-dialog { width: min(520px, calc(100% - 36px)); max-height: min(80vh, 680px); padding: 28px; overflow-y: auto; border: 1px solid var(--line); background: var(--white); color: var(--ink); }
+.trip-save-dialog::backdrop { background: #192d4570; }
+.trip-save-dialog-content > .eyebrow { margin: 0 0 7px; color: var(--accent); font-size: .65rem; letter-spacing: .1em; }
+.trip-save-dialog h2 { margin: 0 0 10px; font: 500 1.65rem "Fraunces", Georgia, serif; }
+.trip-save-dialog p:not(.eyebrow):not(.planner-status) { color: var(--muted); font-size: .82rem; line-height: 1.5; }
+.trip-save-days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 14px; }
+.trip-save-days label { display: flex; align-items: center; gap: 8px; font-size: .78rem; }
+.trip-save-dialog .trip-actions { justify-content: flex-end; }
+.trip-save-dialog .primary-button, .trip-save-dialog .secondary-button { min-height: 42px; }
 .compact-heading { margin: 0 0 12px; }
 .compact-heading h2, .add-form h2 { font-size: var(--font-size-heading); }
 .route-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
