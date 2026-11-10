@@ -41,26 +41,31 @@ function afficherLieux(liste) {
 }
 
 // ----- Votre code de la semaine 11 commence ici -----
-
+//changement1 ex 2
 zoneEtat.textContent = "Chargement des lieux…";
-
+//fin changement1 ex2
+//changement1 ex 1
 fetch("data.json")
   .then(function (reponse) {
+    //changement2 ex 2
     if (!reponse.ok) {
       throw new Error("Fichier introuvable : code " + reponse.status);
-    }
+    }//fin changement2 ex2
     return reponse.json();
-  })
+  })//changement1 ex 1
+  //changement2 ex 1
   .then(function (donnees) {
     zoneEtat.textContent = "";
     tousLesLieux = donnees;
+    //changement3 ex 2
     if (tousLesLieux.length === 0) {
       zoneEtat.textContent = "Aucun lieu pour le moment.";
       return;
-    }
+    }//fin changement3 ex 2
     afficherLieux(tousLesLieux);
-  })
+  })//fin changement2 ex 1
+  //changement4 ex 2
   .catch(function (erreur) {
     console.error(erreur);
     zoneEtat.textContent = "Impossible de charger les lieux. Rechargez la page dans un moment.";
-  });
+  });//fin changement4 ex 2

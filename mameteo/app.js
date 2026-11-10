@@ -207,13 +207,14 @@ function renderPlaces(filter = "") {
   const matches = places.filter((place) => place.name.toLowerCase().includes(filter.toLowerCase()));
   placeGrid.innerHTML = matches.map((place) => {
     const weather = weatherByPlace.get(place.id);
+    const weatherClass = weather?.status === "loaded" ? ` weather-${weather.type}` : "";
     const condition = weather?.status === "loaded" ? weather.condition
       : weather?.status === "error" ? "Météo indisponible" : "Chargement…";
     const temperature = weather?.status === "loaded" ? formatWeatherValue(weather.temperature, "°") : "—";
     const wind = weather?.status === "loaded" ? formatWeatherValue(weather.wind, " km/h") : "—";
     const clouds = weather?.status === "loaded" ? formatWeatherValue(weather.clouds, "%") : "—";
     return `
-    <article class="place-row">
+    <article class="place-row${weatherClass}">
       <a class="place-name" href="#precision" data-place="${escapeHtml(place.id)}" data-metric-link="temperature"><span class="place-time">${place.time}</span><h3>${escapeHtml(place.name)}</h3><span class="place-condition">${weatherMarkup(place)} ${escapeHtml(condition)}</span><span class="place-see-all">Toutes les données <span aria-hidden="true">→</span></span></a>
       <a class="place-metric" href="#precision" data-place="${escapeHtml(place.id)}" data-metric-link="temperature"><span>Température</span><strong>${temperature}</strong></a>
       <a class="place-metric" href="#precision" data-place="${escapeHtml(place.id)}" data-metric-link="wind"><span>Vent</span><strong>${wind}</strong></a>
@@ -500,6 +501,15 @@ function describeWeatherCode(code) {
   return conditions[code] || ["Conditions variables", "☁"];
 }
 
+function classifyWeatherCode(code) {
+  if (code === 0) return "sunny";
+  if ([1, 2, 3, 45, 48].includes(code)) return "cloudy";
+  if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return "rain";
+  if ([71, 73, 75, 77, 85, 86].includes(code)) return "snow";
+  if ([95, 96, 99].includes(code)) return "storm";
+  return "cloudy";
+}
+
 function describeWindDirection(degrees) {
   if (!Number.isFinite(degrees)) return "—";
   const directions = ["Nord", "Nord-est", "Est", "Sud-est", "Sud", "Sud-ouest", "Ouest", "Nord-ouest"];
@@ -616,7 +626,8 @@ async function fetchPlaceWeather(place) {
     const value = hourly[key]?.[index];
     return Number.isFinite(value) ? value : null;
   };
-  const [condition, symbol] = describeWeatherCode(valueAt("weather_code"));
+  const weatherCode = valueAt("weather_code");
+  const [condition, symbol] = describeWeatherCode(weatherCode);
   const dateLabel = new Intl.DateTimeFormat("fr-CH", {
     weekday: "long", day: "numeric", month: "long", timeZone: "UTC"
   }).format(new Date(`${targetDate}T12:00:00Z`));
@@ -639,6 +650,7 @@ async function fetchPlaceWeather(place) {
     apparentTemperature: valueAt("apparent_temperature"),
     condition,
     symbol,
+    type: classifyWeatherCode(weatherCode),
     wind: valueAt("wind_speed_10m"),
     windDirection: describeWindDirection(valueAt("wind_direction_10m")),
     gusts: valueAt("wind_gusts_10m"),
