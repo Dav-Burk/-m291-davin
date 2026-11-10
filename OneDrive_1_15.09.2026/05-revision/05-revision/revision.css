@@ -1,0 +1,146 @@
+:root {
+  --fond: #f8fafc;
+  --surface: #ffffff;
+  --encre: #0f172a;
+  --discret: #475569;
+  --bordure: #64748b;
+  --accent: #0369a1;
+  --ok: #166534;
+  --ok-fond: #dcfce7;
+  --erreur: #b91c1c;
+  --erreur-fond: #fee2e2;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  background: var(--fond);
+  color: var(--encre);
+}
+
+main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .5rem; }
+h2 { font-size: 1.2rem; margin: 0 0 .25rem; }
+h2:focus { outline: none; }
+h2:focus-visible { outline: 3px solid var(--encre); outline-offset: 4px; }
+.intro, .aide, .avancement, footer { color: var(--discret); }
+.aide { font-size: 1rem; margin: .35rem 0 0; }
+code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: .95em;
+  background: #e2e8f0;
+  padding: 0 .25em;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+
+.reglages, .question, .bilan {
+  background: var(--surface);
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 1rem;
+  margin: 1.25rem 0;
+}
+
+.champ { margin: 0 0 1rem; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+legend { font-weight: 600; padding: 0; margin-bottom: .4rem; }
+label[for="semaine"] { display: block; font-weight: 600; margin-bottom: .4rem; }
+
+select {
+  width: 100%;
+  min-height: 44px;
+  font: inherit;
+  color: var(--encre);
+  background: var(--surface);
+  border: 2px solid var(--bordure);
+  border-radius: 8px;
+  padding: .45rem .6rem;
+}
+
+.choix-reglage, .option {
+  display: flex;
+  align-items: flex-start;
+  gap: .65rem;
+  min-height: 44px;
+  padding: .6rem .75rem;
+  margin: .4rem 0;
+  border: 2px solid #cbd5e1;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.choix-reglage:hover, .option:hover { border-color: var(--bordure); }
+
+input[type="radio"] {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.option .texte { flex: 1; min-width: 0; }
+.option.bonne { border-color: var(--ok); background: var(--ok-fond); }
+.option.fausse { border-color: var(--erreur); background: var(--erreur-fond); }
+.option[aria-disabled="true"] { cursor: default; }
+.marque { display: block; font-weight: 700; margin-top: .15rem; }
+.option.bonne .marque { color: var(--ok); }
+.option.fausse .marque { color: var(--erreur); }
+
+.question legend { font-size: 1.1rem; line-height: 1.35; }
+.etiquette-semaine { display: block; font-size: 1rem; font-weight: 400; color: var(--discret); margin-bottom: .2rem; }
+
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .75rem; }
+
+.bouton {
+  min-height: 44px;
+  min-width: 44px;
+  padding: .55rem 1.1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.bouton.principal { color: #fff; background: var(--accent); }
+.bouton:hover { text-decoration: underline; }
+
+button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 3px solid var(--encre);
+  outline-offset: 2px;
+}
+
+.retour {
+  margin-top: .75rem;
+  padding: .75rem 1rem;
+  border-radius: 8px;
+  border-left: 6px solid var(--bordure);
+  background: #f1f5f9;
+}
+.retour:empty { display: none; }
+.retour.juste { border-left-color: var(--ok); background: var(--ok-fond); }
+.retour.faux { border-left-color: var(--erreur); background: var(--erreur-fond); }
+.retour p { margin: .25rem 0; }
+.retour:focus-visible { outline: 3px solid var(--encre); outline-offset: 2px; }
+.verdict { font-weight: 700; }
+
+.score { font-size: 1.3rem; font-weight: 700; margin: .25rem 0 .5rem; }
+.avertissement { font-weight: 600; }
+footer { margin-top: 2rem; font-size: 1rem; }
+
+.retour:not(:empty) { animation: apparaitre .2s ease-out; }
+@keyframes apparaitre {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Mouvement réduit : en dernier, pour l'emporter sur le reste. */
+@media (prefers-reduced-motion: reduce) {
+  .retour:not(:empty) { animation: none; }
+}

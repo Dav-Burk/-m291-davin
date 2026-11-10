@@ -10,7 +10,7 @@
 "heure3" : "17h30",
 "lieux4" : "Valeyres-sous-Rances",
 "heure4" : "20h30"
-}
+},
 {
 "id" : 2,
 "nom" : "trajet2",
@@ -20,7 +20,7 @@
 "heure2" : "8h00",
 "lieux3" : "Valeyres-sous-Rances",
 "heure3" : "18h00"
-}
+},
 {
 "id" : 3,
 "nom" : "trajet3",
@@ -30,7 +30,7 @@
 "heure2" : "7h30",
 "lieux3" : "Valeyres-sous-Rances",
 "heure3" : "20h30"
-}
+},
 {
 "id" : 4,
 "nom" : "trajet4",
@@ -42,7 +42,7 @@
 "heure3" : "17h30",
 "lieux4" : "Valeyres-sous-Rances",
 "heure4" : "20h30"
-}
+},
 {
 "id" : 5,
 "nom" : "trajet5",

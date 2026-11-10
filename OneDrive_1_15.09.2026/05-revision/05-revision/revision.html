@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Réviser le module ICT 291</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="revision.css">
+</head>
+<body>
+<main>
+  <h1>Réviser le module ICT 291</h1>
+  <p class="intro">Quatre questions par semaine, à choix multiple. Après chaque réponse, vous voyez si elle est juste et pourquoi. Rien n'est enregistré ni envoyé sur Internet : tout se passe dans cette page, et tout s'efface quand vous la fermez.</p>
+
+  <form id="reglages" class="reglages">
+    <div class="champ">
+      <label for="semaine">Semaine à réviser</label>
+      <select id="semaine" name="semaine" aria-describedby="aide-semaine"></select>
+      <p class="aide" id="aide-semaine">« Toutes les semaines » tire 10 questions au hasard parmi tout le semestre.</p>
+    </div>
+
+    <fieldset class="champ">
+      <legend>Affichage</legend>
+      <label class="choix-reglage"><input type="radio" name="affichage" value="une" checked> Une question à la fois</label>
+      <label class="choix-reglage"><input type="radio" name="affichage" value="toutes"> Toutes les questions sur la page</label>
+    </fieldset>
+
+    <button type="submit" class="bouton principal">Commencer</button>
+  </form>
+
+  <section id="serie" class="serie" hidden aria-labelledby="titre-serie">
+    <h2 id="titre-serie" tabindex="-1"></h2>
+    <p id="avancement" class="avancement" aria-live="polite"></p>
+    <div id="questions"></div>
+    <div id="navigation" class="actions"></div>
+  </section>
+
+  <section id="bilan" class="bilan" hidden aria-labelledby="titre-bilan">
+    <h2 id="titre-bilan" tabindex="-1">Votre score</h2>
+    <p id="score" class="score" aria-live="polite"></p>
+    <p id="conseil"></p>
+    <div class="actions">
+      <button type="button" id="recommencer" class="bouton principal">Recommencer cette série</button>
+      <button type="button" id="changer" class="bouton">Choisir une autre semaine</button>
+    </div>
+  </section>
+
+  <noscript><p class="avertissement">Cette page a besoin de JavaScript pour afficher les questions.</p></noscript>
+
+  <footer>Application de révision du module ICT 291. Elle aide à vérifier les notions du cours ; elle ne compte pas pour les notes.</footer>
+</main>
+<script src="questions.js"></script>
+<script src="revision.js"></script>
+</body>
+</html>
