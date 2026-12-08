@@ -1,0 +1,203 @@
+﻿<!doctype html>
+<html lang="fr">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#f8f7f3">
+	<title>MaMétéo — vos trajets, en un coup d’œil</title>
+	<link rel="stylesheet" href="app.css?v=20261208-31">
+	<script src="app.js?v=20261208-31" type="module"></script>
+</head>
+<body>
+	<div class="app-shell">
+		<header class="topbar">
+			<nav class="header-nav" aria-label="Navigation principale">
+				<a class="header-back" href="#accueil" aria-label="Retour à l’accueil" hidden><span aria-hidden="true">←</span></a>
+				<a class="brand" href="#accueil" aria-label="MaMétéo, accueil"><img class="brand-logo" src="assets/logo-mameteo.svg" width="400" height="110" alt="MaMétéo"></a>
+				<a class="organize-button" id="organize-cta" href="#organisation">Organiser vos trajets <span aria-hidden="true">↗</span></a>
+			</nav>
+		</header>
+
+		<main>
+			<section class="screen home-screen" id="accueil" data-screen="accueil" aria-labelledby="home-title">
+				<div class="home-intro">
+					<p class="eyebrow" id="today-label">VOTRE MÉTÉO, EN UN COUP D’ŒIL</p>
+					<h1 id="home-title">Bonjour Jean<span>,</span></h1>
+					<p class="lede">La météo de vos habitudes, au bon endroit et au bon moment.</p>
+				</div>
+
+				<section class="weather-overview" aria-label="Météo du lieu sélectionné">
+					<div class="location-heading">
+						<label class="location-select-label" for="featured-place">Vos lieux</label>
+						<select class="location-select" id="featured-place" aria-label="Choisir un lieu"></select>
+						<span class="location-time" id="featured-time"></span>
+					</div>
+					<div class="weather-summary" id="weather-summary">
+						<a class="summary-metric" href="#precision" data-summary-metric="temperature"><span class="metric-label">Température</span><strong id="summary-temperature">—</strong><span class="metric-hint"><span id="summary-temperature-hint">Prévision au passage</span><span aria-hidden="true">↗</span></span></a>
+						<a class="summary-metric" href="#precision" data-summary-metric="wind"><span class="metric-label">Vent</span><strong id="summary-wind">— <small>km/h</small></strong><span class="metric-hint"><span id="summary-wind-hint">Prévision au passage</span><span aria-hidden="true">↗</span></span></a>
+						<a class="summary-metric" href="#precision" data-summary-metric="clouds"><span class="metric-label">Nuages</span><strong id="summary-clouds">—<small>%</small></strong><span class="metric-hint"><span id="summary-clouds-hint">Prévision au passage</span><span aria-hidden="true">↗</span></span></a>
+					</div>
+					<div class="weather-status-row"><p class="weather-status" id="weather-status" role="status">Chargement des prévisions météo…</p><span class="weather-refresh-note">Actualisation automatique toutes les 30 min</span></div>
+					<p class="weather-attribution">Données météo : <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></p>
+				</section>
+
+				<section class="places-section" aria-labelledby="places-title">
+					<div class="section-heading" id="lieux">
+						<div><p class="eyebrow">SELON VOS HEURES DE PASSAGE</p><h2 id="places-title">Vos lieux suivants</h2></div>
+						<label class="search-box"><span class="visually-hidden">Rechercher un lieu</span><span aria-hidden="true">⌕</span><input id="place-search" type="search" placeholder="Rechercher un lieu…"></label>
+					</div>
+					<div class="place-list" id="place-grid" aria-live="polite"></div>
+					<p class="empty-state" id="empty-state" hidden>Aucun lieu ne correspond à votre recherche.</p>
+				</section>
+			</section>
+
+			<section class="screen organize-screen" id="organisation" data-screen="organisation" aria-labelledby="organize-title" hidden>
+				<div class="page-heading">
+					<p class="eyebrow">VOS HABITUDES, À VOTRE RYTHME</p>
+					<h1 id="organize-title">Organiser vos trajets</h1>
+					<p class="lede">Créez et nommez vos trajets, puis activez ou désactivez chacun en un geste.</p>
+				</div>
+				<section class="weekly-planner" aria-labelledby="week-heading">
+					<div class="section-heading compact-heading"><div><p class="eyebrow">TRAJETS ENREGISTRÉS</p><h2 id="week-heading">Vos trajets</h2></div></div>
+					<div class="trip-template-list" id="trip-template-list" aria-label="Liste des trajets"></div>
+					<div class="day-plan">
+						<div class="day-plan-heading">
+							<div><p class="eyebrow">DÉTAILS DU TRAJET</p><h3 id="day-plan-title">Aucun trajet sélectionné</h3></div>
+						</div>
+						<div class="trip-map-toggle-row">
+							<button class="secondary-button" id="toggle-trip-map" type="button" aria-expanded="false" aria-controls="trip-map-panel" disabled>Afficher le trajet</button>
+						</div>
+						<div class="day-route-layout">
+							<ol class="weekly-route-list" id="weekly-route-list"></ol>
+							<section class="trip-map-panel" id="trip-map-panel" aria-label="Carte du trajet" hidden>
+								<div class="trip-map-heading"><p class="eyebrow">CARTE DU TRAJET</p><span id="trip-map-count"></span></div>
+								<div class="trip-map" id="trip-map" role="group" aria-label="Carte OpenStreetMap avec les lieux du trajet" hidden>
+									<iframe class="trip-map-frame" id="trip-map-frame" title="Carte OpenStreetMap du trajet" loading="lazy"></iframe>
+									<div class="trip-map-markers" id="trip-map-markers"></div>
+									<p class="trip-map-error" id="trip-map-error" hidden></p>
+								</div>
+								<p class="trip-map-attribution"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a></p>
+								<a class="trip-map-route" id="trip-map-route" target="_blank" rel="noreferrer" hidden>Ouvrir l’itinéraire complet sur OpenStreetMap ↗</a>
+								<p class="trip-map-status" id="trip-map-status" role="status" aria-live="polite"></p>
+							</section>
+						</div>
+						<p class="day-plan-empty" id="day-plan-empty">Sélectionnez un trajet pour afficher ses étapes.</p>
+						<div class="trip-actions" id="trip-actions" hidden>
+							<button class="secondary-button" type="button" data-trip-action="edit">Modifier ce trajet</button>
+							<button class="secondary-button" type="button" data-trip-action="export">Exporter le JSON</button>
+						</div>
+						<div class="trip-actions">
+							<button class="primary-button" type="button" data-trip-action="new">Enregistrer un nouveau trajet <span aria-hidden="true">+</span></button>
+						</div>
+						<form class="trip-editor" id="trip-editor" hidden>
+							<p class="eyebrow" id="trip-editor-kicker">MODIFIER LE TRAJET</p>
+							<label for="trip-editor-name">Nom du trajet</label>
+							<input id="trip-editor-name" name="trip-name" maxlength="60" required>
+							<p class="place-search-status">Les trajets sont enregistrés au format JSON dans ce navigateur. Vous pouvez aussi télécharger chaque trajet en fichier JSON.</p>
+							<ol class="trip-editor-stops" id="trip-editor-stops"></ol>
+							<div class="trip-add-stop">
+								<label for="trip-stop-place">Ajouter une étape</label>
+								<div class="trip-add-stop-controls">
+									<select id="trip-stop-place" aria-label="Lieu à ajouter au trajet"></select>
+									<input id="trip-stop-time" type="time" value="18:00" aria-label="Heure de passage" required>
+									<button class="secondary-button" type="button" data-editor-action="add-stop">Ajouter</button>
+								</div>
+							</div>
+							<div class="trip-actions">
+								<button class="primary-button" type="submit">Enregistrer le trajet <span aria-hidden="true">✓</span></button>
+								<button class="secondary-button" type="button" data-editor-action="cancel">Annuler</button>
+							</div>
+						</form>
+						<p class="planner-status" id="planner-status" role="status" aria-live="polite"></p>
+					</div>
+				</section>
+				<div class="organize-layout">
+					<section class="route-panel" aria-labelledby="route-heading">
+						<div class="section-heading compact-heading"><div><p class="eyebrow">LIEUX DISPONIBLES</p><h2 id="route-heading">Votre liste de lieux</h2></div></div>
+						<ol class="route-list" id="route-list"></ol>
+						<div class="add-place-inline">
+							<button class="add-place-trigger" id="show-add-place" type="button" aria-expanded="false" aria-controls="add-place-form"><span aria-hidden="true">+</span> Ajouter un lieu</button>
+							<p class="add-place-status" id="add-place-status" role="status" aria-live="polite"></p>
+							<form class="add-form add-place-form" id="add-place-form" novalidate hidden>
+								<div class="add-place-search">
+									<label for="new-place-name">Rechercher un lieu</label>
+									<div class="place-search-field">
+										<input id="new-place-name" name="name" type="search" placeholder="Ex. Neuchâtel" maxlength="80" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="place-suggestions" aria-expanded="false" aria-describedby="place-search-status" required>
+										<ul class="place-suggestions" id="place-suggestions" role="listbox" aria-label="Suggestions de lieux" hidden></ul>
+									</div>
+									<p class="place-search-status" id="place-search-status" role="status" aria-live="polite">Saisissez au moins deux caractères pour rechercher un lieu.</p>
+								</div>
+								<div class="add-place-time">
+									<label for="new-place-time">Heure de passage</label>
+									<input id="new-place-time" name="time" type="text" value="18:00" placeholder="18:00" inputmode="text" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" maxlength="5" aria-describedby="time-format-description" title="Saisissez une heure au format 24 h, de 00:00 à 23:59" required>
+									<p class="place-search-status" id="time-format-description">Format 24 h.</p>
+								</div>
+								<div class="add-place-actions">
+									<button class="primary-button" type="submit">Ajouter <span aria-hidden="true">+</span></button>
+									<button class="secondary-button" id="cancel-add-place" type="button">Annuler</button>
+								</div>
+								<p class="form-errors" id="erreurs" role="alert" aria-live="assertive"></p>
+							</form>
+						</div>
+					</section>
+					<aside class="settings-panel">
+						<div class="notification-setting">
+							<div><strong>Rappels de trajet</strong><p>Les lieux sont réglés sur un rappel une heure avant. Activez les notifications pour recevoir les alertes.</p></div>
+							<label class="switch"><input id="notification-setting" type="checkbox" aria-label="Activer les rappels météo"><span aria-hidden="true"></span></label>
+						</div>
+						<p class="notification-status" id="notification-status" role="status"></p>
+					</aside>
+				</div>
+			</section>
+
+			<section class="screen detail-screen" id="precision" data-screen="precision" aria-labelledby="detail-title" hidden>
+				<a class="back-link" href="#accueil">← <span>Retour à mes lieux</span></a>
+				<div class="detail-heading">
+					<div><p class="eyebrow" id="detail-kicker">VOTRE TRAJET · 17:30</p><h1 id="detail-title">Yverdon-les-Bains</h1><p class="lede" id="detail-description">Chargement des prévisions météo…</p></div>
+					<div class="detail-temperature"><span class="weather-symbol" id="detail-symbol" aria-hidden="true">…</span><strong id="detail-temperature-value">—</strong><span id="detail-condition">—</span></div>
+				</div>
+				<div class="weather-measures" aria-label="Toutes les données météo">
+					<section class="weather-measure" aria-labelledby="temperature-heading">
+						<div class="measure-panel">
+							<div class="measure-primary"><span class="measure-symbol" id="temperature-symbol" aria-hidden="true">…</span><div class="measure-reading"><strong id="measure-temperature-value">—</strong><h2 class="measure-title" id="temperature-heading">Température</h2></div><span id="measure-condition">—</span></div>
+							<div class="measure-secondary"><div class="measure-stat"><span>Température ressentie</span><strong id="fact-feels-like">—</strong></div><p id="temperature-advice">Chargement des prévisions météo…</p></div>
+						</div>
+					</section>
+					<section class="weather-measure" aria-labelledby="wind-heading">
+						<div class="measure-panel">
+							<div class="measure-primary"><span class="measure-symbol wind-symbol" aria-hidden="true">↗</span><div class="measure-reading"><strong id="fact-wind">— <small>km/h</small></strong><h2 class="measure-title" id="wind-heading">Vent</h2></div><span>Vitesse moyenne</span></div>
+							<div class="measure-secondary measure-stats"><div class="measure-stat"><span>Direction</span><strong id="wind-direction">—</strong></div><div class="measure-stat"><span>Rafales</span><strong id="wind-gusts">—</strong></div><p id="wind-advice">Chargement des prévisions météo…</p></div>
+						</div>
+					</section>
+					<section class="weather-measure" aria-labelledby="clouds-heading">
+						<div class="measure-panel">
+							<div class="measure-primary"><span class="measure-symbol" aria-hidden="true">☁</span><div class="measure-reading"><strong id="fact-clouds">—</strong><h2 class="measure-title" id="clouds-heading">Nuages</h2></div><span>Couverture nuageuse</span></div>
+							<div class="measure-secondary measure-stats"><div class="cloud-cover-track" aria-label="Couverture nuageuse"><span id="cloud-cover-fill"></span></div><div class="measure-stat"><span>Humidité</span><strong id="fact-humidity">—</strong></div><div class="measure-stat"><span>Risque de pluie</span><strong id="fact-precipitation">—</strong></div></div>
+						</div>
+					</section>
+				</div>
+				<a class="forecast-link" href="#precision-plus">Voir les prévisions heure par heure <span aria-hidden="true">→</span></a>
+				<p class="weather-attribution">Prévisions fournies par <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>.</p>
+			</section>
+
+			<section class="screen forecast-screen" id="precision-plus" data-screen="precision-plus" aria-labelledby="forecast-title" hidden>
+				<a class="back-link" href="#precision">← <span>Retour aux précisions</span></a>
+				<div class="page-heading forecast-heading"><p class="eyebrow">ÉVOLUTION DU CIEL</p><h1 id="forecast-title">Les prochaines heures</h1><p class="lede" id="forecast-location">Yverdon-les-Bains · aujourd’hui</p></div>
+				<div class="forecast-strip" id="forecast-strip" aria-label="Prévisions autour de l’heure de passage"></div>
+				<a class="primary-button forecast-back" href="#precision">J’ai ma réponse <span aria-hidden="true">→</span></a>
+			</section>
+		</main>
+		<dialog class="trip-save-dialog" id="trip-save-dialog" aria-labelledby="trip-save-title">
+			<div class="trip-save-dialog-content">
+				<p class="eyebrow">ENREGISTREMENT DU TRAJET</p>
+				<h2 id="trip-save-title">Enregistrer le trajet</h2>
+				<div id="trip-save-options"></div>
+				<div class="trip-save-days" id="trip-save-days" hidden></div>
+				<p class="planner-status" id="trip-save-status" role="status"></p>
+				<div class="trip-actions" id="trip-save-actions"></div>
+			</div>
+		</dialog>
+		<footer><span>MaMétéo</span><span>Vos trajets, simplement.</span></footer>
+	</div>
+</body>
+</html>

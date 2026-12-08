@@ -1,0 +1,22 @@
+[
+  { "id": "baulmes", "name": "Baulmes", "time": "08:00" },
+  { "id": "yverdon", "name": "Yverdon-les-Bains", "time": "17:30" },
+  { "id": "lausanne", "name": "Lausanne", "time": "20:00" },
+  { "id": "geneve", "name": "Genève", "time": "08:00" },
+  { "id": "fribourg", "name": "Fribourg", "time": "08:00" },
+  { "id": "neuchatel", "name": "Neuchâtel", "time": "08:00" },
+  { "id": "sion", "name": "Sion", "time": "08:00" },
+  { "id": "montreux", "name": "Montreux", "time": "08:00" },
+  { "id": "nyon", "name": "Nyon", "time": "08:00" },
+  { "id": "vevey", "name": "Vevey", "time": "08:00" },
+  { "id": "morges", "name": "Morges", "time": "08:00" },
+  { "id": "rolle", "name": "Rolle", "time": "08:00" },
+  { "id": "aigle", "name": "Aigle", "time": "08:00" },
+  { "id": "martigny", "name": "Martigny", "time": "08:00" },
+  { "id": "bulle", "name": "Bulle", "time": "08:00" },
+  { "id": "berne", "name": "Berne", "time": "08:00" },
+  { "id": "bienne", "name": "Bienne", "time": "08:00" },
+  { "id": "zurich", "name": "Zurich", "time": "08:00" },
+  { "id": "bale", "name": "Bâle", "time": "08:00" },
+  { "id": "lucerne", "name": "Lucerne", "time": "08:00" }
+]

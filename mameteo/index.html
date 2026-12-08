@@ -1,12 +1,12 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="fr">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="theme-color" content="#f8f7f3">
 	<title>MaMétéo — vos trajets, en un coup d’œil</title>
-	<link rel="stylesheet" href="app.css">
-	<script src="app.js" defer></script>
+	<link rel="stylesheet" href="app.css?v=20261208-31">
+	<script src="app.js?v=20261208-31" type="module"></script>
 </head>
 <body>
 	<div class="app-shell">
@@ -37,7 +37,7 @@
 						<a class="summary-metric" href="#precision" data-summary-metric="wind"><span class="metric-label">Vent</span><strong id="summary-wind">— <small>km/h</small></strong><span class="metric-hint"><span id="summary-wind-hint">Prévision au passage</span><span aria-hidden="true">↗</span></span></a>
 						<a class="summary-metric" href="#precision" data-summary-metric="clouds"><span class="metric-label">Nuages</span><strong id="summary-clouds">—<small>%</small></strong><span class="metric-hint"><span id="summary-clouds-hint">Prévision au passage</span><span aria-hidden="true">↗</span></span></a>
 					</div>
-					<div class="weather-status-row"><p class="weather-status" id="weather-status" role="status">Chargement des prévisions météo…</p><button class="refresh-weather" id="refresh-weather" type="button" disabled>Actualiser</button></div>
+					<div class="weather-status-row"><p class="weather-status" id="weather-status" role="status">Chargement des prévisions météo…</p><span class="weather-refresh-note">Actualisation automatique toutes les 30 min</span></div>
 					<p class="weather-attribution">Données météo : <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></p>
 				</section>
 
@@ -55,20 +55,33 @@
 				<div class="page-heading">
 					<p class="eyebrow">VOS HABITUDES, À VOTRE RYTHME</p>
 					<h1 id="organize-title">Organiser vos trajets</h1>
-					<p class="lede">Composez vos trajets jour par jour, puis réutilisez-les dans la semaine.</p>
+					<p class="lede">Créez et nommez vos trajets, puis activez ou désactivez chacun en un geste.</p>
 				</div>
 				<section class="weekly-planner" aria-labelledby="week-heading">
-					<div class="section-heading compact-heading"><div><p class="eyebrow">VOTRE SEMAINE</p><h2 id="week-heading">Un trajet pour chaque jour</h2></div></div>
-					<div class="weekday-list" id="weekday-list" role="group" aria-label="Choisir un jour"></div>
+					<div class="section-heading compact-heading"><div><p class="eyebrow">TRAJETS ENREGISTRÉS</p><h2 id="week-heading">Vos trajets</h2></div></div>
+					<div class="trip-template-list" id="trip-template-list" aria-label="Liste des trajets"></div>
 					<div class="day-plan">
 						<div class="day-plan-heading">
-							<div><p class="eyebrow" id="selected-day-label">TRAJET DU JOUR</p><h3 id="day-plan-title">Aucun trajet pour ce jour</h3></div>
-							<label class="day-trip-select-label" for="weekday-trip-select">Trajet enregistré
-								<select id="weekday-trip-select" aria-label="Choisir le trajet de ce jour"></select>
-							</label>
+							<div><p class="eyebrow">DÉTAILS DU TRAJET</p><h3 id="day-plan-title">Aucun trajet sélectionné</h3></div>
 						</div>
-						<ol class="weekly-route-list" id="weekly-route-list"></ol>
-						<p class="day-plan-empty" id="day-plan-empty">Aucun trajet n’est encore associé à ce jour. Choisissez un trajet enregistré ou créez-en un.</p>
+						<div class="trip-map-toggle-row">
+							<button class="secondary-button" id="toggle-trip-map" type="button" aria-expanded="false" aria-controls="trip-map-panel" disabled>Afficher le trajet</button>
+						</div>
+						<div class="day-route-layout">
+							<ol class="weekly-route-list" id="weekly-route-list"></ol>
+							<section class="trip-map-panel" id="trip-map-panel" aria-label="Carte du trajet" hidden>
+								<div class="trip-map-heading"><p class="eyebrow">CARTE DU TRAJET</p><span id="trip-map-count"></span></div>
+								<div class="trip-map" id="trip-map" role="group" aria-label="Carte OpenStreetMap avec les lieux du trajet" hidden>
+									<iframe class="trip-map-frame" id="trip-map-frame" title="Carte OpenStreetMap du trajet" loading="lazy"></iframe>
+									<div class="trip-map-markers" id="trip-map-markers"></div>
+									<p class="trip-map-error" id="trip-map-error" hidden></p>
+								</div>
+								<p class="trip-map-attribution"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a></p>
+								<a class="trip-map-route" id="trip-map-route" target="_blank" rel="noreferrer" hidden>Ouvrir l’itinéraire complet sur OpenStreetMap ↗</a>
+								<p class="trip-map-status" id="trip-map-status" role="status" aria-live="polite"></p>
+							</section>
+						</div>
+						<p class="day-plan-empty" id="day-plan-empty">Sélectionnez un trajet pour afficher ses étapes.</p>
 						<div class="trip-actions" id="trip-actions" hidden>
 							<button class="secondary-button" type="button" data-trip-action="edit">Modifier ce trajet</button>
 							<button class="secondary-button" type="button" data-trip-action="export">Exporter le JSON</button>
@@ -102,22 +115,32 @@
 					<section class="route-panel" aria-labelledby="route-heading">
 						<div class="section-heading compact-heading"><div><p class="eyebrow">LIEUX DISPONIBLES</p><h2 id="route-heading">Votre liste de lieux</h2></div></div>
 						<ol class="route-list" id="route-list"></ol>
+						<div class="add-place-inline">
+							<button class="add-place-trigger" id="show-add-place" type="button" aria-expanded="false" aria-controls="add-place-form"><span aria-hidden="true">+</span> Ajouter un lieu</button>
+							<p class="add-place-status" id="add-place-status" role="status" aria-live="polite"></p>
+							<form class="add-form add-place-form" id="add-place-form" novalidate hidden>
+								<div class="add-place-search">
+									<label for="new-place-name">Rechercher un lieu</label>
+									<div class="place-search-field">
+										<input id="new-place-name" name="name" type="search" placeholder="Ex. Neuchâtel" maxlength="80" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="place-suggestions" aria-expanded="false" aria-describedby="place-search-status" required>
+										<ul class="place-suggestions" id="place-suggestions" role="listbox" aria-label="Suggestions de lieux" hidden></ul>
+									</div>
+									<p class="place-search-status" id="place-search-status" role="status" aria-live="polite">Saisissez au moins deux caractères pour rechercher un lieu.</p>
+								</div>
+								<div class="add-place-time">
+									<label for="new-place-time">Heure de passage</label>
+									<input id="new-place-time" name="time" type="text" value="18:00" placeholder="18:00" inputmode="text" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" maxlength="5" aria-describedby="time-format-description" title="Saisissez une heure au format 24 h, de 00:00 à 23:59" required>
+									<p class="place-search-status" id="time-format-description">Format 24 h.</p>
+								</div>
+								<div class="add-place-actions">
+									<button class="primary-button" type="submit">Ajouter <span aria-hidden="true">+</span></button>
+									<button class="secondary-button" id="cancel-add-place" type="button">Annuler</button>
+								</div>
+								<p class="form-errors" id="erreurs" role="alert" aria-live="assertive"></p>
+							</form>
+						</div>
 					</section>
 					<aside class="settings-panel">
-						<form class="add-form" id="add-place-form">
-							<p class="eyebrow">UN NOUVEAU REPÈRE</p>
-							<h2>Ajouter un lieu</h2>
-							<label for="new-place-name">Rechercher une ville ou un lieu</label>
-							<div class="place-search-field">
-								<input id="new-place-name" name="name" type="search" placeholder="Ex. Neuchâtel" maxlength="80" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="place-suggestions" aria-expanded="false" aria-describedby="place-search-status" required>
-								<ul class="place-suggestions" id="place-suggestions" role="listbox" aria-label="Suggestions de lieux" hidden></ul>
-							</div>
-							<p class="place-search-status" id="place-search-status" role="status" aria-live="polite">Saisissez au moins deux caractères pour rechercher un lieu.</p>
-							<label for="new-place-time">Heure de passage habituelle</label>
-							<input id="new-place-time" name="time" type="text" value="18:00" placeholder="18:00" inputmode="text" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" maxlength="5" aria-describedby="time-format-description" title="Saisissez une heure au format 24 h, de 00:00 à 23:59" required>
-							<p class="place-search-status" id="time-format-description">Format 24 h : de 00:00 à 23:59.</p>
-							<button class="primary-button" type="submit">Ajouter le lieu <span aria-hidden="true">+</span></button>
-						</form>
 						<div class="notification-setting">
 							<div><strong>Rappels de trajet</strong><p>Les lieux sont réglés sur un rappel une heure avant. Activez les notifications pour recevoir les alertes.</p></div>
 							<label class="switch"><input id="notification-setting" type="checkbox" aria-label="Activer les rappels météo"><span aria-hidden="true"></span></label>
