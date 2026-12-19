@@ -1,10 +1,21 @@
 # MaMétéo
 
-**Auteur :** Davin (Dav-Burk)  
-**Public :** personnes qui suivent régulièrement quelques lieux et veulent consulter la météo à l’heure de leur passage.  
-**Application :** [ouvrir MaMétéo sur GitHub Pages](https://dav-burk.github.io/-m291-davin/mameteo/)
+- **Auteur :** Davin (Dav-Burk)
+- **Public :** personnes qui suivent régulièrement quelques lieux et veulent consulter la météo à l’heure de leur passage.
+- **Adresse publique :** à confirmer. L’ancienne adresse GitHub Pages a renvoyé une erreur 404 lors du contrôle du 19.12.2026; elle ne doit pas être présentée comme une publication valide.
 
 MaMétéo affiche les prévisions météo des lieux suivis, permet de rechercher et d’ajouter des lieux, puis d’organiser des trajets réutilisables pendant la semaine. Les données météo viennent d’Open-Meteo. Le catalogue initial de 20 lieux est chargé depuis `data.json`; les préférences et trajets de chaque navigateur sont conservés dans `localStorage`.
+
+## Dossier de conception
+
+- [Index du dossier `design/`](design/README.md)
+- [Dossier UX](UX.md)
+- [Brief produit reconstitué](design/brief.md) — synthèse de travail, à comparer au brief officiel.
+- [Wireframes](design/wireframes.md), [directions visuelles](design/directions-visuelles.md) et [maquette finale](design/maquette-finale.md).
+- [Parcours utilisateur](design/user-flow.md), [persona hypothétique](design/persona.md), [pitch](design/pitch.md), [observation](design/test-utilisateur.md) et [itération](design/iteration.md).
+- [Plan et résultats de tests](TESTS.md) · [informations de release](release/RELEASE.md).
+
+La documentation de conception est basée sur le code et les demandes connues. Le persona reste une hypothèse; aucun test indépendant avec un camarade ni capture avant/après n’a été réalisé. L’adresse finale sur `mediamatique.ch` reste à obtenir.
 
 ## Écarts avec la maquette
 
@@ -12,6 +23,7 @@ MaMétéo affiche les prévisions météo des lieux suivis, permet de rechercher
 - Les dessins météo fournis pour les cartes ont été découpés en images PNG transparentes dans `assets/weather/`. Ils sont affichés en entier derrière les informations météo.
 - Le bouton du trajet affiche une carte OpenStreetMap avec un repère météo actuel pour chaque lieu. L’attribution OpenStreetMap est visible sous la carte.
 - La météo et le géocodage nécessitent une connexion Internet. Open-Meteo est attribué dans l’interface.
+- La version actuelle ajoute une mise en page particulière quand un trajet est actif aujourd’hui; les wireframes et critères utilisés sont documentés dans le dossier `design/`.
 
 ## Micro-interactions
 
@@ -23,9 +35,11 @@ Les animations sont désactivées ou réduites quand le système demande de limi
 
 ## Sources des icônes
 
-- `assets/logo-mameteo.svg` : logo du projet, conservé en SVG dans le dépôt. Licence : création du projet réservée à Davin; aucune bibliothèque ni source externe n’est embarquée.
+- `assets/logo-mameteo.svg` : logo local du projet. Auteur et conditions d’utilisation à confirmer avant publication.
 - `assets/weather/*.png` : dessins météo fournis par Davin, découpés depuis ses planches de design et gardés en PNG.
-- Les petits symboles météo sont des caractères Unicode; aucune bibliothèque d’icônes n’est utilisée.
+- Les petits symboles météo sont des caractères Unicode; aucune bibliothèque d’icônes ni Leaflet n’est embarqué.
+- La carte est intégrée depuis OpenStreetMap dans une iframe; l’attribution est visible dans l’interface. Les données météo et la recherche de lieux utilisent les API Open-Meteo.
+- DM Sans et Fraunces sont importées depuis Google Fonts dans `app.css`; ce chargement nécessite Internet. Vérifier et consigner les licences des ressources utilisées avant la remise finale.
 
 ## Journal IA
 
@@ -35,6 +49,7 @@ Les animations sont désactivées ou réduites quand le système demande de limi
 
 ## État du projet
 
-- Fonctionnalités présentes : recherche et ajout de lieux, cartes météo, détails, trajets hebdomadaires, rappels navigateur et liens OpenStreetMap.
-- À faire avant remise : vérifier le site Pages en fenêtre privée à 390 px et sur ordinateur, compléter le test croisé et le retest avec un camarade, confirmer les commits des semaines demandées, puis renseigner le hash final dans `release/RELEASE.md`.
+- Fonctionnalités présentes : recherche et ajout de lieux, cartes météo, détails, trajets hebdomadaires, rappels navigateur réglables de 30 min à 24 h par pas de 30 min, et liens OpenStreetMap.
+- Les contrastes des textes atténués, accentués, de statut et sur fond sombre ont été ajustés; les rapports mesurés et les limites des tests sont indiqués dans [UX.md](UX.md).
+- À faire avant remise : faire valider le brief/persona, tester sur la véritable adresse publiée et en fenêtre privée, effectuer le test croisé avec un camarade, vérifier les licences et commits, puis renseigner les informations de release.
 - Le projet doit être servi par un serveur HTTP (par exemple GitHub Pages) pour que `fetch("data.json")` fonctionne; ouvrir directement `index.html` comme fichier ne permet pas de charger le JSON.

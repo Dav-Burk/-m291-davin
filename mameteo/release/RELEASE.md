@@ -1,7 +1,10 @@
-# Release finale
+# Préparation de la release
 
-- **Date :** préparation du dossier le 08.12.2026; date de la séance finale à confirmer après les tests
-- **Adresse Pages :** https://dav-burk.github.io/-m291-davin/mameteo/release/
-- **Dernier commit :** à renseigner après avoir créé le commit final de release
+- **Date de la séance finale :** à confirmer
+- **Adresse publique finale :** à confirmer avec la personne responsable de la publication sur `mediamatique.ch`
+- **Dernier commit avant l’échéance :** indisponible; aucun commit final n’a été créé.
+- **Vérification publique :** l’ancienne adresse GitHub Pages a renvoyé 404 lors du contrôle du 19.12.2026.
 
-Cette copie contient les fichiers nécessaires à la page (`index.html`, CSS, JavaScript, `data.json` et assets). La mise en ligne et l’ouverture en navigation privée restent à vérifier.
+La copie contient les fichiers nécessaires à l’application (`index.html`, `app.css`, `app.js`, `data.json` et `assets/`). Elle est synchronisée avec les fichiers de développement au moment du contrôle local, mais son déploiement et son fonctionnement sur l’adresse finale, sans cache et en navigation privée, restent à vérifier.
+
+Voir les [tests locaux](../TESTS.md) et la [liste des tâches restantes](../RESTE-A-FAIRE.md).

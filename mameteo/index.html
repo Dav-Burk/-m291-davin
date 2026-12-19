@@ -5,8 +5,8 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="theme-color" content="#f8f7f3">
 	<title>MaMétéo — vos trajets, en un coup d’œil</title>
-	<link rel="stylesheet" href="app.css?v=20261215-51">
-	<script src="app.js?v=20261215-49" type="module"></script>
+	<link rel="stylesheet" href="app.css?v=20261219-72">
+	<script src="app.js?v=20261219-58" type="module"></script>
 </head>
 <body>
 	<div class="app-shell">
@@ -14,12 +14,16 @@
 			<nav class="header-nav" aria-label="Navigation principale">
 				<a class="header-back" href="#accueil" aria-label="Retour à l’accueil" hidden><span aria-hidden="true">?</span></a>
 				<a class="brand" href="#accueil" aria-label="MaMétéo, accueil"><img class="brand-logo" src="assets/logo-mameteo.svg" width="400" height="110" alt="MaMétéo"></a>
-				<a class="organize-button" id="organize-cta" href="#organisation">Organiser vos trajets</a>
+				<div class="header-center-links">
+					<a class="organize-button" id="organize-cta" href="#organisation">Les lieux de votre trajet</a>
+					<a class="header-home" href="#accueil" data-nav="accueil">Accueil</a>
+				</div>
 			</nav>
 		</header>
 
 		<main>
 			<section class="screen home-screen" id="accueil" data-screen="accueil" aria-label="Accueil">
+				<div class="home-top-layout">
 				<section class="weather-overview" id="weather-overview" aria-label="Météo du lieu sélectionné">
 					<div class="location-heading">
 						<label class="location-select-label" for="featured-place">Aujourd’hui</label>
@@ -34,24 +38,23 @@
 					<div class="weather-status-row"><p class="weather-status" id="weather-status" role="status">Chargement des prévisions météo…</p><span class="weather-refresh-note">Actualisation automatique toutes les 30 min</span></div>
 				</section>
 
-				<section class="places-section" aria-labelledby="places-title">
+				<div class="places-top">
 					<div class="section-heading" id="lieux">
-						<div><p class="eyebrow">SELON VOS HEURES DE PASSAGE</p><h2 id="places-title">Vos lieux</h2></div>
-						<label class="search-box"><span class="visually-hidden">Rechercher un lieu</span><span aria-hidden="true">?</span><input id="place-search" type="search" placeholder="Rechercher un lieu…"></label>
+						<div><h2 id="places-title">Vos lieux</h2></div>
+						<label class="search-box"><span class="visually-hidden">Rechercher un lieu</span><input id="place-search" type="search" placeholder="Rechercher un lieu…"></label>
 					</div>
+					<div class="place-list" id="next-place-feature" aria-live="polite" hidden></div>
+				</div>
+				</div>
+				<section class="places-section" aria-labelledby="places-title">
 					<div class="place-list" id="place-grid" aria-live="polite"></div>
 					<p class="empty-state" id="empty-state" hidden>Aucun lieu ne correspond à votre recherche.</p>
 				</section>
 			</section>
 
-			<section class="screen organize-screen" id="organisation" data-screen="organisation" aria-labelledby="organize-title" hidden>
-				<div class="page-heading">
-					<p class="eyebrow">VOS HABITUDES, À VOTRE RYTHME</p>
-					<h1 id="organize-title">Organiser vos trajets</h1>
-					<p class="lede">Créez et nommez vos trajets, puis activez ou désactivez chacun en un geste.</p>
-				</div>
+			<section class="screen organize-screen" id="organisation" data-screen="organisation" aria-labelledby="week-heading" hidden>
 				<section class="weekly-planner" aria-labelledby="week-heading">
-					<div class="section-heading compact-heading"><div><p class="eyebrow">TRAJETS ENREGISTRÉS</p><h2 id="week-heading">Vos trajets</h2></div></div>
+					<div class="section-heading compact-heading"><div><h2 id="week-heading">Lieux de vos trajets</h2></div></div>
 					<div class="trip-template-list" id="trip-template-list" aria-label="Liste des trajets"></div>
 					<div class="day-plan">
 						<div class="day-plan-heading">
@@ -62,14 +65,17 @@
 						</div>
 						<div class="day-route-layout">
 							<ol class="weekly-route-list" id="weekly-route-list"></ol>
-							<section class="trip-map-panel" id="trip-map-panel" aria-label="Carte du trajet" hidden>
-								<div class="trip-map-heading"><p class="eyebrow">CARTE DU TRAJET</p><span id="trip-map-count"></span></div>
+							<section class="trip-map-panel" id="trip-map-panel" aria-label="Carte de vos lieux" hidden>
+								<div class="trip-map-heading"><p class="eyebrow">CARTE DE VOS LIEUX</p><span id="trip-map-count"></span></div>
 								<div class="trip-map" id="trip-map" role="group" aria-label="Carte OpenStreetMap avec les lieux du trajet" hidden>
-									<iframe class="trip-map-frame" id="trip-map-frame" title="Carte OpenStreetMap du trajet" loading="lazy"></iframe>
+									<iframe class="trip-map-frame" id="trip-map-frame" title="Carte OpenStreetMap des lieux du trajet" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+									<div class="trip-map-controls" role="group" aria-label="Contrôles du zoom de la carte">
+										<button type="button" data-trip-map-zoom="in" aria-label="Zoom avant" title="Zoom avant">+</button>
+										<button type="button" data-trip-map-zoom="out" aria-label="Zoom arrière" title="Zoom arrière">−</button>
+									</div>
 									<div class="trip-map-markers" id="trip-map-markers"></div>
 									<p class="trip-map-error" id="trip-map-error" hidden></p>
 								</div>
-								<p class="trip-map-attribution"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a></p>
 								<a class="trip-map-route" id="trip-map-route" target="_blank" rel="noreferrer" hidden>Ouvrir l’itinéraire complet sur OpenStreetMap ?</a>
 								<p class="trip-map-status" id="trip-map-status" role="status" aria-live="polite"></p>
 							</section>
@@ -175,16 +181,34 @@
 			</section>
 		</main>
 
+		<dialog class="alert-delay-dialog" id="alert-delay-dialog" aria-labelledby="alert-delay-title">
+			<form class="alert-delay-dialog-form" id="alert-delay-form">
+				<p class="eyebrow">RAPPEL DE PASSAGE</p>
+				<h2 id="alert-delay-title">Quand recevoir le rappel ?</h2>
+				<label for="alert-delay-input">Choisis le délai avant le passage :</label>
+				<output class="alert-delay-value" id="alert-delay-output" for="alert-delay-input">1 h avant</output>
+				<div class="alert-delay-range-wrap">
+					<div class="alert-delay-range-markers" aria-hidden="true"><span>3 h</span><span>6 h</span><span>9 h</span><span>12 h</span><span>15 h</span><span>18 h</span><span>21 h</span></div>
+					<input class="alert-delay-range" id="alert-delay-input" type="range" min="30" max="1440" step="30" value="60">
+				</div>
+				<div class="alert-delay-range-labels" aria-hidden="true"><span>30 min</span><span>24 h</span></div>
+				<div class="alert-delay-actions">
+					<button class="secondary-button" id="cancel-alert-delay" type="button">Annuler</button>
+					<button class="primary-button" type="submit">Enregistrer</button>
+				</div>
+			</form>
+		</dialog>
+
 		<nav class="mobile-bottom-nav" aria-label="Navigation rapide">
 			<a class="mobile-nav-icon" href="#accueil" data-nav="accueil" aria-label="Accueil" title="Accueil">
 				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
 			</a>
-			<a class="mobile-nav-organize" href="#organisation" data-nav="organisation">Organiser vos trajets</a>
+			<a class="mobile-nav-organize" href="#organisation" data-nav="organisation">Les lieux de votre trajet</a>
 			<button class="mobile-nav-icon" id="mobile-scroll-top" type="button" aria-label="Remonter en haut de la page" title="Remonter en haut">
 				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-7 7 7-7 7 7"/></svg>
 			</button>
 		</nav>
-		<footer><span>MaMétéo</span><span>Vos trajets, simplement.</span><span class="footer-attribution">Données météo : <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></span></footer>
+		<footer><img class="footer-logo" src="assets/logo-mameteo.svg" width="400" height="110" alt="MaMétéo"><span class="footer-attribution">Données météo : <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · Carte : <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a></span></footer>
 	</div>
 </body>
 </html>

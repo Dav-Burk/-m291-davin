@@ -24,18 +24,25 @@ const weekdays = [
   { id: "sunday", label: "Dimanche" }
 ];
 const todayWeekday = weekdays[(new Date().getDay() + 6) % 7].id;
-const alertOptions = [[0, "Désactivé"], [15, "15 min avant"], [30, "30 min avant"], [60, "1 h avant"], [120, "2 h avant"], [180, "3 h avant"]];
+const minimumAlertDelay = 30;
+const maximumAlertDelay = 24 * 60;
 const geocodingUrl = "https://geocoding-api.open-meteo.com/v1/search";
 const forecastUrl = "https://api.open-meteo.com/v1/forecast";
 const hourlyVariables = "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code";
 const screens = [...document.querySelectorAll("[data-screen]")];
+const homeScreen = document.querySelector(".home-screen");
 const placeGrid = document.querySelector("#place-grid");
+const nextPlaceFeature = document.querySelector("#next-place-feature");
 const routeList = document.querySelector("#route-list");
 const notificationStatus = document.querySelector("#notification-status");
 const placeNameInput = document.querySelector("#new-place-name");
 const placeSuggestions = document.querySelector("#place-suggestions");
 const placeSearchStatus = document.querySelector("#place-search-status");
 const weatherStatus = document.querySelector("#weather-status");
+const alertDelayDialog = document.querySelector("#alert-delay-dialog");
+const alertDelayForm = document.querySelector("#alert-delay-form");
+const alertDelayInput = document.querySelector("#alert-delay-input");
+const alertDelayOutput = document.querySelector("#alert-delay-output");
 let places = readPlaces();
 let selectedPlace = places.find((place) => place.id === "yverdon") || places[0];
 const savedTripData = readTripData();
@@ -56,6 +63,12 @@ let selectedLocation;
 let suggestedLocations = [];
 let tripMapRenderId = 0;
 let tripMapVisible = false;
+let tripMapCoordinates = [];
+let tripMapZoom = null;
+let tripMapZoomManuallyChanged = false;
+let tripMapResizeObserver;
+let tripMapResizeFrame = 0;
+let editingAlertPlaceId = null;
 
 function frenchErrorMessage(error, fallback) {
   const message = String(error?.message || error || "");
@@ -74,6 +87,31 @@ function frenchErrorMessage(error, fallback) {
   return fallback;
 }
 
+function isValidAlertDelay(minutes) {
+  return Number.isInteger(minutes) &&
+    minutes >= minimumAlertDelay &&
+    minutes <= maximumAlertDelay &&
+    minutes % 30 === 0;
+}
+
+function formatAlertDelay(minutes) {
+  const hours = Math.floor(minutes / 60);
+  const remainingMinutes = minutes % 60;
+  if (hours === 0) return `${minutes} min avant`;
+  return `${hours} h${remainingMinutes ? " 30 min" : ""} avant`;
+}
+
+function openAlertDelayDialog(placeId) {
+  const place = places.find(({ id }) => id === placeId);
+  if (!place?.alertEnabled) return;
+  editingAlertPlaceId = placeId;
+  const minutes = isValidAlertDelay(place.alertMinutes) ? place.alertMinutes : 60;
+  alertDelayInput.value = String(minutes);
+  alertDelayOutput.textContent = formatAlertDelay(minutes);
+  alertDelayDialog.showModal();
+  alertDelayInput.focus();
+}
+
 function readPlaces() {
   try {
     const savedPlaces = JSON.parse(localStorage.getItem(storageKey));
@@ -85,7 +123,7 @@ function readPlaces() {
         id: String(place.id),
         name: String(place.name),
         time: String(place.time),
-        alertMinutes: alertOptions.some(([minutes]) => minutes === alertMinutes) ? alertMinutes : 60,
+        alertMinutes: isValidAlertDelay(alertMinutes) ? alertMinutes : 60,
         alertEnabled: typeof place.alertEnabled === "boolean" ? place.alertEnabled : legacyAlertsEnabled && alertMinutes > 0,
         favorite: place.favorite === true,
         ...(Number.isFinite(place.latitude) && Number.isFinite(place.longitude)
@@ -198,9 +236,11 @@ function renderView() {
 function renderViewContent(view) {
   const isOrganizing = view === "organisation";
   screens.forEach((screen) => { screen.hidden = screen.dataset.screen !== view; });
-  document.querySelector(".topbar").classList.toggle("is-organizing", isOrganizing);
-  document.querySelector(".header-back").hidden = !isOrganizing;
-  document.querySelector("#organize-cta").hidden = isOrganizing;
+  document.querySelector(".header-back").hidden = true;
+  const organizeCta = document.querySelector("#organize-cta");
+  organizeCta.classList.toggle("active", isOrganizing);
+  if (isOrganizing) organizeCta.setAttribute("aria-current", "page");
+  else organizeCta.removeAttribute("aria-current");
   document.querySelectorAll("[data-nav]").forEach((link) => {
     const active = link.dataset.nav === view || (link.dataset.nav === "lieux" && view === "accueil");
     link.classList.toggle("active", active);
@@ -249,8 +289,12 @@ function updateWeatherStatus() {
   }
 }
 
+function getTodayTrip() {
+  return trips.find((trip) => trip.id === dayAssignments[todayWeekday] && trip.enabled);
+}
+
 function getTodayTripPlaces() {
-  const todayTrip = trips.find((trip) => trip.id === dayAssignments[todayWeekday] && trip.enabled);
+  const todayTrip = getTodayTrip();
   const seen = new Set();
   return [...(todayTrip?.stops || [])]
     .sort((first, second) => first.time.localeCompare(second.time))
@@ -264,7 +308,11 @@ function getTodayTripPlaces() {
 }
 
 function renderPlaces(filter = "") {
-  const tripPlaceOrder = new Map(getTodayTripPlaces().map((place, index) => [place.id, index]));
+  const todayTrip = getTodayTrip();
+  const hasActiveTodayTrip = Boolean(todayTrip);
+  homeScreen.classList.toggle("has-active-today-trip", hasActiveTodayTrip);
+  const todayTripPlaces = getTodayTripPlaces();
+  const tripPlaceOrder = new Map(todayTripPlaces.map((place, index) => [place.id, index]));
   const matches = places.filter((place) => place.name.toLowerCase().includes(filter.toLowerCase())).sort((first, second) => {
     const firstOrder = tripPlaceOrder.get(first.id);
     const secondOrder = tripPlaceOrder.get(second.id);
@@ -273,8 +321,10 @@ function renderPlaces(filter = "") {
     if (secondOrder !== undefined) return 1;
     return first.name.localeCompare(second.name, "fr", { sensitivity: "base" });
   });
-  const tripMatchCount = matches.filter(({ id }) => tripPlaceOrder.has(id)).length;
-  placeGrid.innerHTML = matches.map((place, index) => {
+  const nextPlace = hasActiveTodayTrip ? matches.find(({ id }) => tripPlaceOrder.has(id)) : null;
+  const remainingPlaces = matches.filter(({ id }) => id !== nextPlace?.id);
+  const remainingTripPlaceCount = remainingPlaces.filter(({ id }) => tripPlaceOrder.has(id)).length;
+  const renderPlaceCard = (place) => {
     const weather = weatherByPlace.get(place.id);
     const weatherClass = weather?.status === "loaded" ? ` weather-${weather.type}` : "";
     const condition = weather?.status === "loaded" ? weather.condition
@@ -282,10 +332,7 @@ function renderPlaces(filter = "") {
     const temperature = weather?.status === "loaded" ? formatWeatherValue(weather.temperature, "°") : "—";
     const wind = weather?.status === "loaded" ? formatWeatherValue(weather.wind, " km/h") : "—";
     const clouds = weather?.status === "loaded" ? formatWeatherValue(weather.clouds, "%") : "—";
-    return `${index === tripMatchCount && tripMatchCount > 0 && tripMatchCount < matches.length
-      ? '<div class="place-trip-separator" role="separator" aria-label="Autres lieux"></div>'
-      : ""}
-    <article class="place-row${weatherClass}">
+    return `<article class="place-row${weatherClass}">
       <a class="place-row-content" href="#precision" data-place="${escapeHtml(place.id)}" aria-label="Afficher toutes les données météo de ${escapeHtml(place.name)}">
       <div class="place-row-info">
       <div class="place-name"><span class="place-time">${place.time}</span><h3>${escapeHtml(place.name)}</h3><span class="place-condition">${weatherMarkup(place)} ${escapeHtml(condition)}</span></div>
@@ -295,6 +342,14 @@ function renderPlaces(filter = "") {
       </div>
       </a>
     </article>`;
+  };
+  nextPlaceFeature.innerHTML = nextPlace ? renderPlaceCard(nextPlace) : "";
+  nextPlaceFeature.hidden = !nextPlace;
+  placeGrid.innerHTML = remainingPlaces.map((place, index) => {
+    const showSeparator = index === remainingTripPlaceCount &&
+      remainingTripPlaceCount < remainingPlaces.length &&
+      (remainingTripPlaceCount > 0 || Boolean(nextPlace));
+    return `${showSeparator ? '<div class="place-trip-separator" role="separator" aria-label="Autres lieux"></div>' : ""}${renderPlaceCard(place)}`;
   }).join("");
   const emptyState = document.querySelector("#empty-state");
   emptyState.textContent = "Aucun lieu ne correspond à votre recherche.";
@@ -375,13 +430,6 @@ function tripForDay() {
   return trips.find((item) => item.id === selectedTripId);
 }
 
-function nextTripName() {
-  const usedNames = new Set(trips.map((trip) => trip.name.toLocaleLowerCase("fr")));
-  let number = 1;
-  while (usedNames.has(`trajet${number}`)) number += 1;
-  return `trajet${number}`;
-}
-
 function renderWeekPlanner() {
   const tripList = document.querySelector("#trip-template-list");
   const trip = tripForDay();
@@ -411,9 +459,7 @@ function renderWeekPlanner() {
     ? trip.stops.map((stop, index) => {
       const place = places.find(({ id }) => id === stop.id);
       const alertEnabled = place?.alertEnabled === true && place.alertMinutes > 0;
-      const alertDelay = alertOptions.filter(([minutes]) => minutes > 0).map(([minutes, label]) =>
-        `<option value="${minutes}" ${minutes === (place?.alertMinutes || 60) ? "selected" : ""}>${label}</option>`
-      ).join("");
+      const alertDelay = place?.alertMinutes || 60;
       return `
       <li class="weekly-route-row">
         <time class="weekly-route-time">${escapeHtml(stop.time)}</time>
@@ -421,8 +467,8 @@ function renderWeekPlanner() {
         <div class="weekly-route-info">
           <strong class="weekly-route-name">${escapeHtml(stop.name)}</strong>
           <div class="weekly-route-alert-controls">
-            <label><input type="checkbox" data-alert-enabled="${escapeHtml(stop.id)}" aria-label="Activer un rappel pour ${escapeHtml(stop.name)}" ${alertEnabled ? "checked" : ""} ${place ? "" : "disabled"}><span>Rappel</span></label>
-            <select data-alert-delay="${escapeHtml(stop.id)}" aria-label="Délai du rappel pour ${escapeHtml(stop.name)}" ${alertEnabled ? "" : "disabled"}>${alertDelay}</select>
+            <label><input type="checkbox" data-alert-enabled="${escapeHtml(stop.id)}" aria-label="Activer un rappel pour ${escapeHtml(stop.name)}" ${alertEnabled ? "checked" : ""}><span>Rappel</span></label>
+            <button class="alert-delay-trigger" type="button" data-alert-delay="${escapeHtml(stop.id)}" aria-label="Modifier le délai du rappel pour ${escapeHtml(stop.name)}, actuellement ${formatAlertDelay(alertDelay)}" ${alertEnabled ? "" : "disabled"}>${formatAlertDelay(alertDelay)}</button>
           </div>
         </div>
       </li>`;
@@ -503,10 +549,12 @@ function drawTripMap(mapElement, mapFrame, markerLayer, errorElement, coordinate
   const yRange = Math.max(Math.max(...zeroY) - Math.min(...zeroY), 0.000001);
   const availableWidth = Math.max(width - 112, 1);
   const availableHeight = Math.max(height - 112, 1);
-  const zoom = Math.max(3, Math.min(17, Math.floor(Math.min(
+  const fitZoom = Math.max(3, Math.min(17, Math.floor(Math.min(
     Math.log2(availableWidth / xRange),
     Math.log2(availableHeight / yRange)
   ))));
+  const zoom = tripMapZoomManuallyChanged ? tripMapZoom : fitZoom;
+  tripMapZoom = zoom;
   const projected = coordinates.map((stop) => ({ ...stop, ...mapPoint(stop.latitude, stop.longitude, zoom) }));
   const centerX = (Math.min(...projected.map(({ x }) => x)) + Math.max(...projected.map(({ x }) => x))) / 2;
   const centerY = (Math.min(...projected.map(({ y }) => y)) + Math.max(...projected.map(({ y }) => y))) / 2;
@@ -548,7 +596,22 @@ function drawTripMap(mapElement, mapFrame, markerLayer, errorElement, coordinate
     mapFragment.append(marker);
   });
   markerLayer.replaceChildren(mapFragment);
+  mapElement.querySelector('[data-trip-map-zoom="in"]').disabled = zoom >= 17;
+  mapElement.querySelector('[data-trip-map-zoom="out"]').disabled = zoom <= 3;
   return true;
+}
+
+function changeTripMapZoom(direction) {
+  if (!tripMapVisible || !tripMapCoordinates.length || tripMapZoom === null) return;
+  tripMapZoom = Math.max(3, Math.min(17, tripMapZoom + direction));
+  tripMapZoomManuallyChanged = true;
+  drawTripMap(
+    document.querySelector("#trip-map"),
+    document.querySelector("#trip-map-frame"),
+    document.querySelector("#trip-map-markers"),
+    document.querySelector("#trip-map-error"),
+    tripMapCoordinates
+  );
 }
 
 async function renderTripMap(trip) {
@@ -560,6 +623,21 @@ async function renderTripMap(trip) {
   const mapStatus = document.querySelector("#trip-map-status");
   const mapCount = document.querySelector("#trip-map-count");
   const requestId = ++tripMapRenderId;
+  if (!tripMapResizeObserver) {
+    tripMapResizeObserver = new ResizeObserver(() => {
+      if (!tripMapVisible || !tripMapCoordinates.length || tripMapResizeFrame) return;
+      tripMapResizeFrame = requestAnimationFrame(() => {
+        tripMapResizeFrame = 0;
+        if (tripMapVisible && tripMapCoordinates.length) {
+          drawTripMap(mapElement, mapFrame, markerLayer, errorElement, tripMapCoordinates);
+        }
+      });
+    });
+    tripMapResizeObserver.observe(mapElement);
+  }
+  tripMapCoordinates = [];
+  tripMapZoom = null;
+  tripMapZoomManuallyChanged = false;
   markerLayer.replaceChildren();
   mapElement.hidden = true;
   mapFrame.hidden = true;
@@ -596,6 +674,7 @@ async function renderTripMap(trip) {
     if (!drawTripMap(mapElement, mapFrame, markerLayer, errorElement, coordinates)) {
       throw new Error("La carte n’a pas de taille disponible.");
     }
+    tripMapCoordinates = coordinates;
 
     mapCount.textContent = `${coordinates.length} / ${trip.stops.length} lieux localisés`;
     if (coordinates.length === trip.stops.length) {
@@ -685,7 +764,7 @@ function startTripEditor(mode) {
   const assignedTrip = tripForDay();
   const sourceStops = assignedTrip ? assignedTrip.stops : places;
   const draft = {
-    name: mode === "new" ? nextTripName() : assignedTrip.name,
+    name: mode === "new" ? "Tes lieux" : assignedTrip.name,
     stops: sourceStops.map((place) => ({ ...place })),
     days: mode === "new" ? [] : weekdays.filter(({ id }) => dayAssignments[id] === assignedTrip.id).map(({ id }) => id)
   };
@@ -1158,6 +1237,12 @@ document.querySelector("#toggle-trip-map").addEventListener("click", () => {
   renderWeekPlanner();
 });
 
+document.querySelector("#trip-map").addEventListener("click", (event) => {
+  const zoomButton = event.target.closest("[data-trip-map-zoom]");
+  if (!zoomButton) return;
+  changeTripMapZoom(zoomButton.dataset.tripMapZoom === "in" ? 1 : -1);
+});
+
 document.addEventListener("click", (event) => {
   const tripAction = event.target.closest("[data-trip-action]");
   if (tripAction) {
@@ -1462,7 +1547,14 @@ function scheduleAlerts() {
 }
 
 async function setPlaceAlert(placeId, enabled) {
-  const place = places.find(({ id }) => id === placeId);
+  let place = places.find(({ id }) => id === placeId);
+  let restoredPlace = false;
+  if (!place) {
+    const savedStop = trips.flatMap(({ stops }) => stops).find(({ id }) => id === placeId);
+    if (!savedStop) return;
+    place = { ...savedStop, alertMinutes: 60, alertEnabled: false, favorite: false };
+    restoredPlace = true;
+  }
   if (!place) return;
   if (!enabled) {
     place.alertEnabled = false;
@@ -1497,29 +1589,65 @@ async function setPlaceAlert(placeId, enabled) {
     return;
   }
 
+  if (restoredPlace) {
+    places.push(place);
+    if (Number.isFinite(place.latitude) && Number.isFinite(place.longitude)) {
+      coordinatesByPlace.set(place.id, { latitude: place.latitude, longitude: place.longitude });
+    }
+  }
   place.alertEnabled = true;
-  if (place.alertMinutes === 0) place.alertMinutes = 60;
+  if (!isValidAlertDelay(place.alertMinutes)) place.alertMinutes = 60;
   savePlaces();
-  updateNotificationStatus();
+  updateNotificationStatus(restoredPlace ? `${place.name} a été réajouté à vos lieux et son rappel est activé.` : undefined);
   scheduleAlerts();
+  if (restoredPlace) {
+    renderPlaces(document.querySelector("#place-search").value);
+    renderHomeWeather();
+    renderRoutes();
+    refreshWeather();
+  }
   renderWeekPlanner();
 }
+
+document.querySelector("#weekly-route-list").addEventListener("click", (event) => {
+  const alertDelay = event.target.closest("[data-alert-delay]");
+  if (alertDelay) openAlertDelayDialog(alertDelay.dataset.alertDelay);
+});
 
 document.querySelector("#weekly-route-list").addEventListener("change", async (event) => {
   const alertToggle = event.target.closest("[data-alert-enabled]");
   if (alertToggle) {
     await setPlaceAlert(alertToggle.dataset.alertEnabled, alertToggle.checked);
+  }
+});
+
+alertDelayInput.addEventListener("input", () => {
+  alertDelayOutput.textContent = formatAlertDelay(Number(alertDelayInput.value));
+});
+
+document.querySelector("#cancel-alert-delay").addEventListener("click", () => {
+  alertDelayDialog.close();
+});
+
+alertDelayDialog.addEventListener("close", () => {
+  editingAlertPlaceId = null;
+});
+
+alertDelayForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const place = places.find(({ id }) => id === editingAlertPlaceId);
+  const minutes = Number(alertDelayInput.value);
+  if (!place?.alertEnabled || !isValidAlertDelay(minutes)) {
+    alertDelayDialog.close();
+    updateNotificationStatus("Impossible de modifier le délai du rappel. Réactivez le rappel et réessayez.");
     return;
   }
-  const alertDelay = event.target.closest("[data-alert-delay]");
-  if (!alertDelay) return;
-  const place = places.find(({ id }) => id === alertDelay.dataset.alertDelay);
-  const minutes = Number(alertDelay.value);
-  if (!place || !alertOptions.some(([option]) => option === minutes && option > 0)) return;
   place.alertMinutes = minutes;
   savePlaces();
   scheduleAlerts();
   updateNotificationStatus();
+  alertDelayDialog.close();
+  renderWeekPlanner();
 });
 
 renderPlaces();

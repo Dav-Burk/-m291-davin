@@ -1,10 +1,14 @@
 # MaMétéo
 
-**Auteur :** Davin (Dav-Burk)  
-**Public :** personnes qui suivent régulièrement quelques lieux et veulent consulter la météo à l’heure de leur passage.  
-**Application :** [ouvrir MaMétéo sur GitHub Pages](https://dav-burk.github.io/-m291-davin/mameteo/)
+- **Auteur :** Davin (Dav-Burk)
+- **Public :** personnes qui suivent régulièrement quelques lieux et veulent consulter la météo à l’heure de leur passage.
+- **Adresse publique :** à confirmer. L’ancienne adresse GitHub Pages a renvoyé une erreur 404 lors du contrôle du 19.12.2026; elle ne doit pas être présentée comme une publication valide.
 
 MaMétéo affiche les prévisions météo des lieux suivis, permet de rechercher et d’ajouter des lieux, puis d’organiser des trajets réutilisables pendant la semaine. Les données météo viennent d’Open-Meteo. Le catalogue initial de 20 lieux est chargé depuis `data.json`; les préférences et trajets de chaque navigateur sont conservés dans `localStorage`.
+
+## Dossier de conception
+
+Voir le [dossier `design/`](../design/README.md), le [dossier UX](../UX.md) et le [plan de tests](../TESTS.md) à la racine du projet. Ces documents décrivent la version source; la copie `release/` doit encore être vérifiée sur l’adresse finale.
 
 ## Écarts avec la maquette
 
@@ -23,9 +27,10 @@ Les animations sont désactivées ou réduites quand le système demande de limi
 
 ## Sources des icônes
 
-- `assets/logo-mameteo.svg` : logo du projet, conservé en SVG dans le dépôt. Licence : création du projet réservée à Davin; aucune bibliothèque ni source externe n’est embarquée.
+- `assets/logo-mameteo.svg` : logo local du projet; auteur et conditions d’utilisation à confirmer avant publication.
 - `assets/weather/*.png` : dessins météo fournis par Davin, découpés depuis ses planches de design et gardés en PNG.
-- Les petits symboles météo sont des caractères Unicode; aucune bibliothèque d’icônes n’est utilisée.
+- Les petits symboles météo sont des caractères Unicode; aucune bibliothèque d’icônes ni Leaflet n’est embarqué.
+- DM Sans et Fraunces sont importées depuis Google Fonts; cette dépendance nécessite Internet. Vérifier les licences des ressources avant la remise finale.
 
 ## Journal IA
 
@@ -35,6 +40,6 @@ Les animations sont désactivées ou réduites quand le système demande de limi
 
 ## État du projet
 
-- Fonctionnalités présentes : recherche et ajout de lieux, cartes météo, détails, trajets hebdomadaires, rappels navigateur et liens OpenStreetMap.
-- À faire avant remise : vérifier le site Pages en fenêtre privée à 390 px et sur ordinateur, compléter le test croisé et le retest avec un camarade, confirmer les commits des semaines demandées, puis renseigner le hash final dans `release/RELEASE.md`.
+- Fonctionnalités présentes : recherche et ajout de lieux, cartes météo, détails, trajets hebdomadaires, rappels navigateur réglables de 30 min à 24 h par pas de 30 min, et liens OpenStreetMap.
+- À faire avant remise : vérifier la copie publiée sur l’adresse finale et en fenêtre privée, effectuer le test croisé avec un camarade, confirmer les commits et renseigner les informations de release.
 - Le projet doit être servi par un serveur HTTP (par exemple GitHub Pages) pour que `fetch("data.json")` fonctionne; ouvrir directement `index.html` comme fichier ne permet pas de charger le JSON.
