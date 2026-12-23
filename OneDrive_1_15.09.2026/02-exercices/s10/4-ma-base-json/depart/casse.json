@@ -1,0 +1,182 @@
+[
+  {
+    "id": "baulmes",
+    "name": "Baulmes",
+    "time": "08:00",
+    "favorite": true,
+  },
+  {
+    "id": "yverdon",
+    "name": "Yverdon-les-Bains",
+    "time": "17:30",
+    "favorite": true
+  },
+  {
+    "id": "lausanne",
+    "name": "Lausanne",
+    "time": "20:00",
+    "favorite": false
+  },
+  {
+    "id": "geneve",
+    "name": "Genève",
+    "time": "08:00",
+    "favorite": false
+  },
+  {
+    "id": "fribourg",
+    "name": "Fribourg",
+    "time": "08:00",
+    "favorite": true
+  },
+  {
+    "id": "neuchatel",
+    "name": "Neuchâtel",
+    "time": "08:00",
+    "favorite": true
+  },
+  {
+    "id": "sion",
+    "name": "Sion",
+    "time": "08:00",
+    "favorite": false
+  },
+  {
+    "id": "montreux",
+    "name": "Montreux",
+    "time": "08:00",
+    "favorite": true
+  },
+  {
+    "id": "nyon",
+    "name": "Nyon",
+    "time": "08:00",
+    "favorite": false
+  },
+  {
+    "id": "vevey",
+    "name": "Vevey",
+    "time": "08:00",
+    "favorite": true
+  },
+  {
+    "id": "morges",
+    "name": "Morges",
+    "time": "08:00",
+    "favorite": true
+  },
+  {
+    "id": "rolle",
+    "name": "Rolle",
+    "time": "08:00",
+    "favorite": false
+  },
+  {
+    "id": "aigle",
+    "name": "Aigle",
+    "time": "08:00",
+    "favorite": false
+  },
+  {
+    "id": "martigny",
+    "name": "Martigny",
+    "time": "08:00",
+    "favorite": true
+  },
+  {
+    "id": "bulle",
+    "name": "Bulle",
+    "time": "08:00",
+    "favorite": true
+  },
+  {
+    "id": "berne",
+    "name": "Berne",
+    "time": "08:00",
+    "favorite": true
+  },
+  {
+    "id": "bienne",
+    "name": "Bienne",
+    "time": "08:00",
+    "favorite": true
+  },
+  {
+    "id": "zurich",
+    "name": "Zurich",
+    "time": "08:00",
+    "favorite": true
+  },
+  {
+    "id": "bale",
+    "name": "Bâle",
+    "time": "08:00",
+    "favorite": false
+  },
+  {
+    "id": "lucerne",
+    "name": "Lucerne",
+    "time": "08:00",
+    "favorite": true
+  },
+  {
+    "id": "yverdon2",
+    "name": "Grandson",
+    "time": "08:00",
+    "favorite": false
+  },
+  {
+    "id": "orbe",
+    "name": "Orbe",
+    "time": "08:00",
+    "favorite": true
+  },
+  {
+    "id": "estavayer",
+    "name": "Estavayer-le-Lac",
+    "time": "08:00",
+    "favorite": false
+  },
+  {
+    "id": "payerne",
+    "name": "Payerne",
+    "time": "08:00",
+    "favorite": true
+  },
+  {
+    "id": "cossonay",
+    "name": "Cossonay",
+    "time": "08:00",
+    "favorite": true
+  },
+  {
+    "id": "echallens",
+    "name": "Echallens",
+    "time": "08:00",
+    "favorite": true
+  },
+  {
+    "id": "yvonand",
+    "name": "Yvonand",
+    "time": "08:00",
+    "favorite": false
+  },
+  {
+    "id": "romont",
+    "name": "Romont",
+    "time": "08:00",
+    "favorite": true
+  },
+  {
+    "id": "chateau-doex",
+    "name": "Château-d'Oex",
+    "time": "08:00",
+    "favorite": true
+  },
+  {
+    "id": "villars",
+    "name": "Villars-sur-Ollon",
+    "time": "08:00",
+    "favorite": false
+  }
+]

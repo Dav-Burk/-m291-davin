@@ -149,37 +149,49 @@ form h2 {
 }
 
 /* ----- Ajouté la semaine dernière par un collègue pressé, « pour que ça bouge » ----- */
-
-.carte {
-  transition: all 0.8s;
-}
-/*peux être bien mais tourne trop*/
-.carte:hover {
-  transform: rotate(1deg) scale(1.1);
-}
-/*n'apprend rien*/
-
-header h1 {
-  animation: clignote 0.5s ease-in-out infinite alternate;
-}
-@keyframes clignote {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0.2;
-  }
-}
+/* N'apprend rien : le clignotement distrait et n'explique aucune action. */
+/* N'apprend rien : la carte n'est pas cliquable, le mouvement promet une interaction inexistante. */
 
 /* ----- Exercice 1 : vos mouvements utiles viennent sous cette ligne ----- */
 button {
-  transition: all 0.3s;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
+
 button:hover {
-  transition: all 0.3s;
-  color: var(--fond);
-  background-color: var(--accent);
+  box-shadow: 0 0 0 4px #bfd0f7;
+  transform: translateY(-2px);
 }
+
 button:active {
-    background-color: var(--ouvert);
+  transform: translateY(1px);
+}
+
+@keyframes apparaitre {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.carte {
+  animation: apparaitre 0.25s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+
+  .carte {
+    animation: none;
+  }
+
+  button:hover,
+  button:active {
+    transform: none;
+  }
 }

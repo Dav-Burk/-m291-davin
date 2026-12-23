@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recherche de lieux — ICT 291</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="recettes.js" defer></script>
+</head>
+<body>
+  <header class="entete">
+    <p class="sur-titre">ICT 291 · Exercice e3-4</p>
+    <h1>Découvrir des lieux</h1>
+    <p>Recherchez un lieu ou sa commune, puis écrivez-nous.</p>
+  </header>
+  <main>
+    <section aria-labelledby="titre-liste">
+      <h2 id="titre-liste">Lieux à découvrir</h2>
+      <label for="recherche">Rechercher un lieu</label>
+      <input type="search" id="recherche" placeholder="Ex. Lausanne, terrasse…">
+      <p id="recherche-vide" role="status" aria-live="polite" hidden>
+        Aucun lieu ne correspond à votre recherche.
+      </p>
+      <div id="liste-cartes" class="grille-cartes"></div>
+    </section>
+
+    <section class="section-contact" aria-labelledby="titre-contact">
+      <h2 id="titre-contact">Nous contacter</h2>
+      <form id="form-contact">
+        <label for="champ-nom">Votre nom</label>
+        <input id="champ-nom" name="nom" type="text" autocomplete="name" required>
+
+        <label for="champ-message">Votre message</label>
+        <textarea id="champ-message" name="message" rows="4" required></textarea>
+
+        <button type="submit">Envoyer</button>
+        <p id="confirmation" role="status" aria-live="polite" hidden>
+          Merci, votre message est prêt. Cette démonstration ne l'envoie pas.
+        </p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

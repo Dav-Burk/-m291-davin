@@ -51,7 +51,6 @@ boutonOuvert.addEventListener("click", function () {
 });
 
 function appliquerFiltres() {
-  console.log("Recherche lancée :", champRecherche.value);
   const texte = champRecherche.value.trim().toLowerCase();
 
   const resultats = tousLesLieux.filter(function (lieu) {
@@ -69,85 +68,104 @@ let minuteur;
 champRecherche.addEventListener("input", function () {
 clearTimeout(minuteur);
 minuteur = setTimeout(function () {
-appliquerFiltres();
-afficherSuggestions();
+  appliquerFiltres();
+  afficherSuggestions();
 }, 200);
 });
 
 // ----- Exercice 3 : votre code de la semaine 13 commence ici -----
 const listeSuggestions = document.getElementById("suggestions");
+const nombreSuggestions = document.getElementById("nombre-suggestions");
 let indexActif = -1;
+
 function afficherSuggestions() {
 const texte = champRecherche.value.trim().toLowerCase();
 listeSuggestions.textContent = "";
 indexActif = -1;
 champRecherche.removeAttribute("aria-activedescendant");
+
 if (texte === "") {
-fermerSuggestions();
-return;
+  fermerSuggestions();
+  nombreSuggestions.textContent = "";
+  return;
 }
+
 const trouves = tousLesLieux.filter(function (lieu) {
-return lieu.nom.toLowerCase().includes(texte);
+  return lieu.nom.toLowerCase().includes(texte);
 }).slice(0, 5);
+
 for (const lieu of trouves) {
-const option = document.createElement("li");
-option.id = "suggestion-" + lieu.id;
-option.setAttribute("role", "option");
-option.setAttribute("aria-selected", "false");
-option.textContent = lieu.nom;
-listeSuggestions.append(option);
+  const option = document.createElement("li");
+  option.id = "suggestion-" + lieu.id;
+  option.setAttribute("role", "option");
+  option.setAttribute("aria-selected", "false");
+  option.textContent = lieu.nom;
+  listeSuggestions.append(option);
 }
+
 const ouverte = trouves.length > 0;
 listeSuggestions.hidden = !ouverte;
-champRecherche.setAttribute("aria-expanded", ouverte);
+champRecherche.setAttribute("aria-expanded", String(ouverte));
+nombreSuggestions.textContent = trouves.length + (trouves.length === 1 ? " suggestion" : " suggestions");
 }
+
 function fermerSuggestions() {
 listeSuggestions.hidden = true;
 champRecherche.setAttribute("aria-expanded", "false");
 champRecherche.removeAttribute("aria-activedescendant");
 indexActif = -1;
 }
+
 function marquerActive() {
 const options = listeSuggestions.querySelectorAll("li");
-for (const option of options) {
-option.setAttribute("aria-selected", "false");
-}
 const active = options[indexActif];
+if (!active) return;
+
+for (const option of options) {
+  option.setAttribute("aria-selected", "false");
+}
 active.setAttribute("aria-selected", "true");
 champRecherche.setAttribute("aria-activedescendant", active.id);
 }
-champRecherche.addEventListener("keydown", function (event) {
-  function choisir(nom) {
+
+function choisir(nom) {
 champRecherche.value = nom;
 appliquerFiltres();
 fermerSuggestions();
+nombreSuggestions.textContent = "";
 }
-if (listeSuggestions.hidden) {
-return;
-}
+
+champRecherche.addEventListener("keydown", function (event) {
+if (listeSuggestions.hidden) return;
+
 const nombre = listeSuggestions.children.length;
 if (event.key === "ArrowDown") {
-event.preventDefault();
-indexActif = Math.min(indexActif + 1, nombre - 1);
-marquerActive();
-}
-if (event.key === "ArrowUp") {
-event.preventDefault();
-indexActif = Math.max(indexActif - 1, 0);
-marquerActive();
-}
-if (event.key === "Enter" && indexActif >= 0) {
-event.preventDefault();
-choisir(listeSuggestions.children[indexActif].textContent);
-}
-if (event.key === "Escape") {
-event.preventDefault();
-fermerSuggestions();
+  event.preventDefault();
+  indexActif = Math.min(indexActif + 1, nombre - 1);
+  marquerActive();
+} else if (event.key === "ArrowUp") {
+  event.preventDefault();
+  indexActif = Math.max(indexActif - 1, 0);
+  marquerActive();
+} else if (event.key === "Enter" && indexActif >= 0) {
+  event.preventDefault();
+  choisir(listeSuggestions.children[indexActif].textContent);
+} else if (event.key === "Escape") {
+  event.preventDefault();
+  fermerSuggestions();
+  nombreSuggestions.textContent = "";
 }
 });
+
 listeSuggestions.addEventListener("click", function (event) {
 const option = event.target.closest("li");
-if (option) {
-choisir(option.textContent);
+if (option) choisir(option.textContent);
+});
+
+document.addEventListener("click", function (event) {
+if (!(event.target instanceof Element)) return;
+if (event.target !== champRecherche && !event.target.closest("#suggestions")) {
+  fermerSuggestions();
+  nombreSuggestions.textContent = "";
 }
 });

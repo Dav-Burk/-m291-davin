@@ -55,18 +55,25 @@
       if (!ligne) {
         return;
       }
-      e.dataTransfer.setData("text/id", ligne.id);
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", ligne.id);
       console.log("prise :", ligne.id);
     });
 
+    liste.addEventListener("dragover", function (e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+    });
+
     liste.addEventListener("drop", function (e) {
+      e.preventDefault();
       const id = e.dataTransfer.getData("text/plain");
       console.log("dépôt, id reçu :", id);
       const deplacee = document.getElementById(id);
-      const cible = e.target;
-      if (deplacee && cible) {
-        cible.parentNode.insertBefore(deplacee, cible);
-      }
+      const cible = e.target.closest("li");
+      if (!deplacee || !liste.contains(deplacee) || deplacee === cible) return;
+      if (cible && liste.contains(cible)) liste.insertBefore(deplacee, cible);
+      else liste.append(deplacee);
     });
   </script>
 </body>

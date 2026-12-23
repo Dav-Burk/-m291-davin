@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "titre": "Terrasse du lac",
+    "commune": "Lausanne",
+    "description": "Un point de vue calme au bord de l'eau."
+  },
+  {
+    "id": 2,
+    "titre": "Jardin des livres",
+    "commune": "Yverdon-les-Bains",
+    "description": "Une halte paisible près du centre."
+  },
+  {
+    "id": 3,
+    "titre": "Marché couvert",
+    "commune": "Lausanne",
+    "description": "Des produits locaux au cœur de la ville."
+  },
+  {
+    "id": 4,
+    "titre": "Sentier des vignes",
+    "commune": "Vevey",
+    "description": "Un parcours facile avec vue sur le lac."
+  },
+  {
+    "id": 5,
+    "titre": "Place du château",
+    "commune": "Nyon",
+    "description": "Un lieu de rencontre proche du bord du lac."
+  }
+]

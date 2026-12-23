@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Filtres croisés — ICT 291</title>
+  <style>
+    :root {
+      font-family: system-ui, sans-serif;
+      color: #172433;
+      background: #f3f6f7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      width: min(100% - 2rem, 52rem);
+      margin: 2rem auto;
+    }
+
+    label {
+      display: block;
+      margin: 1rem 0 0.35rem;
+      font-weight: 600;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 0.65rem;
+      border: 1px solid #718391;
+      border-radius: 0.4rem;
+      font: inherit;
+    }
+
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #174e38;
+      outline-offset: 3px;
+    }
+
+    #resultats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    #resultats article {
+      padding: 1rem;
+      border: 1px solid #c9d5dc;
+      border-radius: 0.6rem;
+      background: #fff;
+    }
+  </style>
+  <script src="filtres-croises.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Filtres croisés</h1>
+    <p>Les trois critères s'appliquent ensemble.</p>
+    <label for="recherche">Mot-clé ou commune</label>
+    <input id="recherche" type="search">
+    <label for="filtre-tag">Catégorie</label>
+    <select id="filtre-tag">
+      <option value="tous">Toutes les catégories</option>
+      <option value="Lac">Lac</option>
+      <option value="Terrasse">Terrasse</option>
+      <option value="Centre">Centre</option>
+      <option value="Parc">Parc</option>
+    </select>
+    <label for="prix-max">Prix maximum (CHF)</label>
+    <input id="prix-max" type="number" min="0" max="50" value="50">
+    <section id="resultats" aria-live="polite" aria-label="Lieux correspondants"></section>
+  </main>
+</body>
+</html>

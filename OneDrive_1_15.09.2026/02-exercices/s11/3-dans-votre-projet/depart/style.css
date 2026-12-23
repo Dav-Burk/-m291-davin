@@ -1,0 +1,55 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #172433;
+  background: #f2f6f7;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 1.5rem;
+}
+
+header,
+main {
+  width: min(100%, 64rem);
+  margin: 0 auto;
+}
+
+h1 {
+  margin-bottom: 0.25rem;
+}
+
+#etat {
+  min-height: 1.5em;
+}
+
+#liste-cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+
+.carte {
+  padding: 1rem;
+  border: 1px solid #c9d5dc;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.carte h2,
+.carte p {
+  margin: 0;
+}
+
+.carte p + p {
+  margin-top: 0.5rem;
+}
+
+.favori {
+  color: #765400;
+}

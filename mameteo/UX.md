@@ -1,6 +1,6 @@
 # Dossier UX — MaMétéo
 
-**État de preuve :** analyse du code et essais locaux dans Go Live le 19.12.2026. L’application n’était pas sur son adresse finale. Les essais ne constituent pas une observation d’un camarade.
+**État de preuve :** analyse du code et essais locaux dans Go Live le 19.12.2026; l’application n’était pas sur son adresse finale. Florian a aussi effectué un test de cinq secondes et une tâche de localisation. Ce retour ponctuel est consigné dans l’[avis de Florian](avis-camarade-florian.md) et dans l’exercice e2-7; il ne couvre pas le scénario principal décrit ici.
 
 ## 1. Pour qui, pour quoi
 
@@ -63,7 +63,7 @@ Cette itération découle d’une consigne de Davin, pas d’un test indépendan
 
 ## 5. Ce qui reste faible
 
-Le point faible principal est l’absence de validation par un utilisateur indépendant : le persona et le bénéfice du trajet hebdomadaire restent supposés. Les appels Open-Meteo ont aussi renvoyé 429/503 pendant certains essais; les notifications étaient bloquées par la permission du navigateur.
+Un retour indépendant de Florian existe, mais il reste ponctuel et ne valide pas encore le persona ni le bénéfice du trajet hebdomadaire. Le scénario principal doit être testé avec d’autres personnes et sur l’application publiée. Les appels Open-Meteo ont aussi renvoyé 429/503 pendant certains essais; les notifications étaient bloquées par la permission du navigateur.
 
 Avec une semaine de plus : faire observer la tâche principale par deux personnes, capturer avant/après, noter leurs hésitations sans les orienter, traiter le problème le plus fréquent, puis refaire les tests sur la publication et un vrai téléphone.
 

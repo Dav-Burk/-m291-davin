@@ -1,0 +1,12 @@
+[
+  {
+    "id": 1,
+    "prenom": "Camille",
+    "telephone": "021 555 01 02"
+  },
+  {
+    "id": 2,
+    "prenom": "Noé",
+    "telephone": null
+  }
+]

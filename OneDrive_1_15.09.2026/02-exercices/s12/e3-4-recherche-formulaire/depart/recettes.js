@@ -1,74 +1,83 @@
-// Logique de recherche et formulaire réactif — ICT 291
-// Ce script vient compléter app.js après la fonction de chargement initial.
+let tousLesLieux = [];
 
-let collectionLieux = [];
+const conteneur = document.getElementById("liste-cartes");
+const champRecherche = document.getElementById("recherche");
+const zoneVide = document.getElementById("recherche-vide");
+const formulaire = document.getElementById("form-contact");
+const confirmation = document.getElementById("confirmation");
 
-// Fonction appelée une fois les données reçues
-function initialiserInteractions(lieux) {
-  collectionLieux = lieux;
-
-  const champRecherche = document.getElementById("recherche");
-  const formulaire = document.getElementById("formulaire-ajout");
-  const zoneVide = document.getElementById("recherche-vide");
-  const zoneErreurs = document.getElementById("erreurs-formulaire");
-
-  // 1. Recherche réactive en direct à la frappe (événement 'input')
-  if (champRecherche) {
-    champRecherche.addEventListener("input", function () {
-      const motCle = champRecherche.value.toLowerCase().trim();
-      const resultats = collectionLieux.filter(function (lieu) {
-        return lieu.titre.toLowerCase().includes(motCle) ||
-               lieu.commune.toLowerCase().includes(motCle);
-      });
-
-      afficherLieux(resultats);
-
-      if (zoneVide) {
-        zoneVide.hidden = resultats.length > 0;
-      }
-    });
-  }
-
-  // 2. Interception du formulaire avec preventDefault()
-  if (formulaire) {
-    formulaire.addEventListener("submit", function (event) {
-      event.preventDefault();
-
-      const nom = (document.getElementById("champ-nom")?.value || "").trim();
-      const commune = (document.getElementById("champ-commune")?.value || "").trim();
-      const erreurs = [];
-
-      if (nom.length < 3) {
-        erreurs.push("Le nom du lieu doit comporter au moins 3 caractères.");
-      }
-      if (commune.length < 2) {
-        erreurs.push("Veuillez renseigner une commune valide en Suisse.");
-      }
-
-      if (erreurs.length > 0) {
-        if (zoneErreurs) {
-          zoneErreurs.textContent = erreurs.join(" ");
-          zoneErreurs.hidden = false;
-        }
-        return;
-      }
-
-      // Ajout dynamique en mémoire vive
-      const nouveauLieu = {
-        id: collectionLieux.length + 1,
-        titre: nom,
-        commune: commune,
-        description: "Lieu ajouté manuellement via le formulaire d'interface.",
-        prixMoyen: 0,
-        estOuvert: true,
-        tags: ["récent"]
-      };
-
-      collectionLieux.unshift(nouveauLieu);
-      afficherLieux(collectionLieux);
-
-      formulaire.reset();
-      if (zoneErreurs) zoneErreurs.hidden = true;
-    });
-  }
+if (!conteneur || !champRecherche || !zoneVide || !formulaire || !confirmation) {
+  throw new Error("Un élément requis pour la recherche ou le formulaire est absent.");
 }
+
+function afficherLieux(liste) {
+  conteneur.textContent = "";
+
+  for (const lieu of liste) {
+    const carte = document.createElement("article");
+    carte.className = "carte";
+
+    const titre = document.createElement("h2");
+    titre.textContent = lieu.titre;
+
+    const commune = document.createElement("p");
+    commune.className = "commune";
+    commune.textContent = lieu.commune;
+
+    const description = document.createElement("p");
+    description.textContent = lieu.description;
+
+    carte.append(titre, commune, description);
+    conteneur.append(carte);
+  }
+
+  zoneVide.hidden = liste.length > 0;
+  conteneur.hidden = liste.length === 0;
+}
+
+function filtrerLieux() {
+  const motCle = champRecherche.value.trim().toLocaleLowerCase("fr");
+  const resultats = tousLesLieux.filter(function (lieu) {
+    return (lieu.titre + " " + lieu.commune)
+      .toLocaleLowerCase("fr")
+      .includes(motCle);
+  });
+
+  afficherLieux(resultats);
+}
+
+champRecherche.addEventListener("input", filtrerLieux);
+
+formulaire.addEventListener("submit", function (event) {
+  event.preventDefault();
+
+  if (!formulaire.reportValidity()) return;
+
+  const nom = document.getElementById("champ-nom").value.trim();
+  const message = document.getElementById("champ-message").value.trim();
+  if (!nom || !message) return;
+
+  confirmation.hidden = false;
+  formulaire.reset();
+});
+
+fetch("./data.json")
+  .then(function (reponse) {
+    if (!reponse.ok) {
+      throw new Error("Impossible de charger les lieux : HTTP " + reponse.status);
+    }
+    return reponse.json();
+  })
+  .then(function (lieux) {
+    if (!Array.isArray(lieux)) {
+      throw new Error("data.json doit contenir une liste de lieux.");
+    }
+    tousLesLieux = lieux;
+    filtrerLieux();
+  })
+  .catch(function (erreur) {
+    console.error(erreur);
+    zoneVide.textContent = "Les lieux ne peuvent pas être chargés pour le moment.";
+    zoneVide.hidden = false;
+    conteneur.hidden = true;
+  });

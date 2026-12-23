@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MaMétéo — favoris CSS</title>
+  <style>
+    :root {
+      font-family: system-ui, sans-serif;
+      color: #172433;
+      background: #f3f6f7;
+    }
+
+    body {
+      max-width: 42rem;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    .carte {
+      padding: 1.25rem;
+      border: 2px solid #526574;
+      border-radius: 0.75rem;
+      background: #fff;
+      transition: background-color 160ms ease, border-color 160ms ease;
+    }
+
+    .toggle-favori {
+      width: 1.25rem;
+      height: 1.25rem;
+      accent-color: #174e38;
+    }
+
+    .carte:has(.toggle-favori:checked) {
+      border-color: #174e38;
+      background: #e8f4ec;
+    }
+
+    input:focus-visible {
+      outline: 3px solid #174e38;
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .carte {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Favoris</h1>
+    <article class="carte">
+      <h2>Yverdon-les-Bains</h2>
+      <p>Passage habituel : 17:30</p>
+      <label>
+        <input class="toggle-favori" type="checkbox">
+        Ajouter aux favoris
+      </label>
+    </article>
+  </main>
+</body>
+</html>

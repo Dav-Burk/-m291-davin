@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nuit des Musées 2026 — événement</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, sans-serif;
+      color: #17212b;
+      background: #e9eef0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+    }
+
+    .event-card {
+      width: min(100%, 34rem);
+      padding: clamp(1.25rem, 5vw, 2.5rem);
+      border: 1px solid #687984;
+      border-radius: 1rem;
+      background: #fff;
+      box-shadow: 0 1rem 2.5rem rgb(23 33 43 / 0.12);
+    }
+
+    .event-card header {
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid #b5c0c6;
+    }
+
+    .event-label {
+      margin: 0 0 0.5rem;
+      color: #334c5b;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.8rem, 7vw, 2.8rem);
+      line-height: 1.1;
+    }
+
+    address,
+    .event-time,
+    .event-price {
+      display: block;
+      margin-top: 1rem;
+      font-size: 1.05rem;
+      font-style: normal;
+    }
+
+    .event-price {
+      margin-bottom: 0;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <article class="event-card" aria-labelledby="event-title">
+    <header>
+      <p class="event-label">Événement culturel</p>
+      <h1 id="event-title">Nuit des Musées 2026</h1>
+    </header>
+    <address>Plateforme 10, Lausanne</address>
+    <p class="event-time">Samedi <time datetime="18:00">18h00</time> - <time datetime="02:00">02h00</time></p>
+    <p class="event-price">Entrée libre avec pass culturel</p>
+  </article>
+</body>
+</html>

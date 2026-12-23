@@ -1,0 +1,29 @@
+[
+  {
+    "id": 1,
+    "nom": "Les Aventuriers du Léman",
+    "joueursMin": 2,
+    "joueursMax": 5,
+    "ageMin": 8,
+    "disponible": true,
+    "duree": 45
+  },
+  {
+    "id": 2,
+    "nom": "Forêt des légendes",
+    "joueursMin": 3,
+    "joueursMax": 6,
+    "ageMin": 10,
+    "disponible": false,
+    "duree": 60
+  },
+  {
+    "id": 3,
+    "nom": "Mission Planète",
+    "joueursMin": 1,
+    "joueursMax": 5,
+    "ageMin": 8,
+    "disponible": true,
+    "duree": 30
+  }
+]
