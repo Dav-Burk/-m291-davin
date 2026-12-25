@@ -1,3 +1,7 @@
+Site : https://dburkhardt.eleves.mediamatique.ch/mameteo/
+Dépôt : https://github.com/Dav-Burk/-m291-davin
+
+
 # MaMétéo
 
 - **Auteur :** Davin (Dav-Burk)
